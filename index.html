@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>設計變更管理系統</title>
+<meta name="claude:search" content="設計變更（ECR／ECN）關卡管理系統。逐案登錄各關卡的開始與完成時間，自動判斷準時或逾期，並可調整各關卡時限、負責單位、會簽矩陣與改善建議。白底黑字搭配紅色警示，可切換深色與淺色模式，像工廠看板的表格式後台。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 工廠看板，冷靜、精確，逾期才用紅色
+   IDEA: 車站時刻表——每個關卡像一班車，有表定時間與實際時間
+   PICTURE: 頂端的逾期看板與關卡時間軸就是主角
+   COLOUR and TYPE: 白底、黑字、訊號紅 #e4002b、一種灰；Archivo + 微軟正黑體
+   LAYOUT: 左緣對齊，粗上框線，表格為主 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#d9d9d9,#2e2e2e);--soft:light-dark(#f4f4f4,#1a1a1a);--red:#e4002b;--redbg:light-dark(#fde6ea,#3a0b14);--ok:light-dark(#1d7a3e,#5fd08a);--okbg:light-dark(#e6f4ea,#0f2a19);--warn:light-dark(#8a6100,#f0c05a);--warnbg:light-dark(#fff4d6,#2e2408);--new:light-dark(#fff0e6,#2b1a0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Archivo","Microsoft JhengHei","PingFang TC",sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.1;margin:0}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px)}
+.scroll{overflow-x:auto}
+input,select,textarea,button{font:inherit;font-size:15px;color:inherit}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 8px;min-height:36px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+button{cursor:pointer;border:1px solid var(--ink);background:var(--bg);border-radius:4px;padding:7px 14px;min-height:38px;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg)}button.dang{border-color:var(--red);color:var(--red)}button.sm{white-space:nowrap;flex:none;min-height:30px;padding:3px 9px;font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-top:8px solid var(--ink);padding:18px max(4vw,14px) 0;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(26px,3.6vw,42px)}header p{margin:4px 0 0;color:var(--mut);font-size:14px}
+button.theme{display:inline-flex;gap:8px;align-items:center;border-radius:99px;padding:6px 14px;font-size:14px}button.theme i{font-style:normal;font-size:16px}
+nav{display:flex;flex-wrap:wrap;gap:0;border-bottom:2px solid var(--ink);padding:0 max(4vw,14px);margin-top:14px}
+nav button{border:0;border-radius:0;background:none;padding:10px 16px;font-weight:700;color:var(--mut);border-bottom:4px solid transparent;margin-bottom:-2px}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+</style>
+<header>
+  <div><h1>設計變更管理系統</h1><p>依設計變更管制程序（0703）與設計管制程序（0702）建立 ｜ 關卡時限、負責單位皆可調整</p></div>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div id="clock" style="font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px"></div><button id="themeBtn" class="theme" aria-label="切換深色或淺色模式"></button></div>
+</header>
+<nav id="tabs" role="tablist"></nav>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:2px solid var(--ink);margin-bottom:26px}
+.kpi{padding:14px 16px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kpi b{display:block;font-size:clamp(30px,4vw,48px);font-stretch:118%;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mut);font-size:13px}.kpi.red b{color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--ink);color:var(--bg);font-weight:700;text-align:left;padding:7px 8px;white-space:nowrap;position:sticky;top:0;z-index:1}
+td{border-bottom:1px solid var(--line);padding:5px 8px;vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.newrow td{background:var(--new)}tr.keyrow td{background:var(--redbg)}
+.b{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.b-逾期未完成,.b-逾期完成{background:var(--red);color:#fff}.b-進行中{background:var(--warnbg);color:var(--warn)}.b-準時完成{background:var(--okbg);color:var(--ok)}.b-未開始,.b-不適用,.b-略過{background:var(--soft);color:var(--mut)}
+.sec{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:26px 0 10px}
+.sec h2{font-size:22px}.hint{color:var(--mut);font-size:13px;margin:4px 0 10px}
+.bar{height:10px;background:var(--soft);border-radius:2px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--red)}
+.sym{width:38px;height:34px;min-height:34px;padding:0;border:1px solid var(--line);font-size:16px;font-weight:700}
+.grid2{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.case{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 8px;background:none;font-weight:400}
+.case[aria-current=true]{background:var(--soft);box-shadow:inset 4px 0 0 var(--red)}
+.case b{display:block}.case small{color:var(--mut)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px;margin-bottom:14px}
+.form label{font-size:13px;color:var(--mut);display:block}
+.timeline{display:flex;gap:3px;margin:8px 0 14px;flex-wrap:wrap}
+.timeline i{flex:1 1 28px;height:30px;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;border-radius:2px;background:var(--soft);color:var(--mut)}
+.timeline i.t-逾期未完成,.timeline i.t-逾期完成{background:var(--red);color:#fff}.timeline i.t-進行中{background:var(--warnbg);color:var(--warn)}.timeline i.t-準時完成{background:var(--okbg);color:var(--ok)}
+.casebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.casebar input{flex:1 1 220px;width:auto}.casebar select{flex:0 1 200px;width:auto}
+.cards{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}.cards .case{flex:0 0 250px;border:1px solid var(--line);border-radius:4px}
+.empty{padding:30px;text-align:center;color:var(--mut);border:1px dashed var(--line)}
+dialog{border:2px solid var(--ink);border-radius:6px;max-width:min(680px,94vw);background:var(--bg);color:var(--ink)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:4px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}.toast.on{opacity:1}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+<main class="band" id="main" style="padding-top:20px"></main>
+<p class="band hint" style="padding-top:0">資料存在這台電腦的瀏覽器裡。換電腦或給同事用，請到「設定與備份」匯出 JSON 再匯入。範例案件 A-100-001-01 的時間為假設，請改成實際紀錄。</p>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const TKEY='ecr-mgmt-theme';
+const THEMES=[['auto','◐','跟隨系統'],['light','☀','淺色'],['dark','☾','深色']];
+let theme='auto';try{theme=localStorage.getItem(TKEY)||'auto'}catch(e){}
+function applyTheme(){const r=document.documentElement;if(theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',theme);const t=THEMES.find(x=>x[0]===theme)||THEMES[0];const b=document.getElementById('themeBtn');b.innerHTML='<i>'+t[1]+'</i>'+t[2];b.title='目前：'+t[2]+'，點擊切換'}
+document.getElementById('themeBtn').addEventListener('click',()=>{const i=THEMES.findIndex(x=>x[0]===theme);theme=THEMES[(i+1)%THEMES.length][0];try{localStorage.setItem(TKEY,theme)}catch(e){}applyTheme()});
+applyTheme();
+const KEY='ecr-mgmt-v1';
+const SYMS=['','▲','○','◎','★'];
+const STATUSES=['逾期未完成','進行中','逾期完成','準時完成','未開始','不適用','略過'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=(o)=>o;
+function defaults(){
+ const depts=["申請單位","業務","FAE","PM","研發設變窗口","研發主管","CE","品保","工廠","生管","採購","倉庫","文管中心","副總/總經理","客戶"];
+ const gates=[
+ ["G1","現行補時限","ECR 受理，發出電子化表單","研發設變窗口",{"研發設變窗口":"▲","申請單位":"○"},4,1,"通知研發主管","4.3.1 加時限"],
+ ["G1a","新增","急件舊料號凍結（禁止轉單）","生管",{"研發設變窗口":"▲","生管":"★","採購":"○"},4,null,"通知廠長","新增：急件 ECR 提出即在ERP標記「設變待核，禁止轉單」"],
+ ["G2","現行補時限","各單位回覆電子化表單、會簽","各會簽單位",{"業務":"◎","PM":"◎","CE":"◎","品保":"◎","工廠":"◎","生管":"◎","採購":"◎"},24,3,"依 4.1.2 開 CAR","4.1.2 寫明天數；5.2.4 沿用"],
+ ["G3","現行補時限","判定單位判定，設變窗口核決","研發設變窗口",{"研發設變窗口":"★"},8,2,"通知研發主管","5.3.1 加時限"],
+ ["G4","現行補時限","設變前試產驗證排程","生管",{"研發設變窗口":"▲","生管":"▲","CE":"◎","品保":"◎","工廠":"◎"},24,5,"通知工廠主管","4.3.2 加排程時限"],
+ ["G5","現行補時限","ECN 簽核（工程、CE、品保主管）","研發主管",{"研發設變窗口":"▲","研發主管":"★","CE":"★","品保":"★"},24,3,"通知上一層主管","5.4.2 加時限"],
+ ["G6","現行補時限","總經理審核，文管發行","文管中心",{"副總/總經理":"★","文管中心":"▲"},24,2,"文管追蹤","5.4.2、5.5.2 加時限"],
+ ["G7","新增","ERP BOM 核准、舊料號停購，回覆 RD","生管",{"研發設變窗口":"▲","生管":"★","採購":"○"},4,1,"自動通知廠長／總經理","5.4.6 改「必須」，加生管回覆義務與代理人（引用 0702 4.8.2.3）"],
+ ["G8","新增","清查舊料在途單（建議書、請購、PO），提出取消或改單","採購",{"採購":"▲","生管":"○","業務":"○"},8,2,"通知採購主管","新增條文：採購在途單清查"],
+ ["G9","新增","新料詢價與下單（急件從 G1 起先詢價）","採購",{"採購":"▲","研發設變窗口":"○"},8,2,"通知採購主管","新增條文：急件新料預先詢價"],
+ ["G10","現行補時限","舊料隔離至 F 倉","倉庫",{"倉庫":"▲","工廠":"★"},24,3,"通知工廠主管","5.4.9 加時限"],
+ ["G11","現行補時限","承認書更新，通知業務","研發設變窗口",{"研發設變窗口":"▲","業務":"○"},8,2,"通知研發主管","5.4.7 加時限"],
+ ["G12","現行","客戶同意切換","業務",{"業務":"▲","客戶":"★","研發設變窗口":"○"},168,22,"開 CAR（已有規定）","5.4.3 急件縮短為 1 週"]
+ ].map(([id,cat,name,owner,roles,urgentH,normalD,esc,clause])=>({id,cat,name,owner,roles,urgentH,normalD,esc,clause,on:true}));
+ const matrix=[
+ ["提出 ECR","0703 5.1.1-5.1.3",{"申請單位":"▲"},"無","申請單位主管同意後上 PLM 開單"],
+ ["客訴 ECR","0703 5.1.5",{"業務":"▲","FAE":"▲","研發設變窗口":"○","品保":"▲"},"無","業務通知客訴→FAE 提 ECR；擴散性由品保召開會議"],
+ ["材質變更（如適用）","0703 5.1.6-5.1.8",{"申請單位":"▲","業務":"◎","PM":"◎","研發設變窗口":"◎","品保":"◎","工廠":"◎","生管":"◎","採購":"◎","副總/總經理":"★"},"2 日內開會",""],
+ ["ECR 電子化作業表單","0703 3.3、4.1.2、4.3.1",{"研發設變窗口":"▲","業務":"◎","PM":"◎","CE":"◎","品保":"◎","工廠":"◎","生管":"◎","採購":"◎"},"「限定天數」未定義","判定單位由窗口指定；回覆天數沒寫明"],
+ ["ECR 會簽","0703 4.2、5.2.1-5.2.2",{"申請單位":"▲","業務":"◎","PM":"◎","研發設變窗口":"◎","品保":"◎","工廠":"◎","採購":"◎"},"特急件 1 工作天（5.2.4）","一般件無時限；由申請單位自行追蹤"],
+ ["立即切換說明","0703 5.2.3",{"申請單位":"▲","業務":"○","工廠":"○","生管":"○","採購":"○"},"無","只說明料號與切換日，沒指定誰在系統鎖料"],
+ ["ECR 核決","0703 5.3.1-5.3.2",{"研發設變窗口":"★","申請單位":"○"},"無",""],
+ ["水平展開／成本核准","0703 4.3.3、5.4.8",{"研發設變窗口":"▲","研發主管":"★","副總/總經理":"★"},"無","成本變動才需副總/總經理"],
+ ["設變前試產驗證","0703 4.3.2、流程圖",{"研發設變窗口":"▲","CE":"◎","品保":"◎","工廠":"◎","生管":"◎"},"無","NG 時由生管召開檢討會議"],
+ ["通知生管變更 BOM","0703 5.4.6",{"研發設變窗口":"▲","生管":"○"},"無","本次事件關鍵：只寫「有必要時」，無時限、生管不需回覆、未通知採購",true],
+ ["客戶同意切換","0703 5.4.3",{"申請單位":"▲","業務":"★","研發設變窗口":"○","客戶":"★"},"1 個月，逾期開 CAR","業務主管指派窗口，主管簽核"],
+ ["樣品需求","0703 5.4.4",{"申請單位":"▲","研發設變窗口":"◎"},"無",""],
+ ["包材規格確認","0703 5.4.5",{"研發設變窗口":"▲","業務":"◎","客戶":"★"},"無",""],
+ ["ECN 開立與簽核","0703 5.4.2",{"研發設變窗口":"▲","研發主管":"★","CE":"★","品保":"★","文管中心":"★"},"無",""],
+ ["總經理審核","0703 流程圖",{"副總/總經理":"★"},"無",""],
+ ["文管發行新圖面","0703 5.4.2、5.5.2",{"文管中心":"▲"},"無","發行後即結案，流程圖沒有 BOM 切換與採購清查"],
+ ["承認書更新","0703 5.4.7",{"研發設變窗口":"▲","業務":"○"},"無",""],
+ ["舊料報廢隔離","0703 5.4.9",{"研發設變窗口":"▲","申請單位":"▲","工廠":"★","倉庫":"▲"},"無","移至 F 倉"],
+ ["ECN 發行後各單位調整","0703 5.5.1",{"業務":"○","PM":"○","CE":"○","品保":"○","工廠":"○","生管":"○","採購":"○","倉庫":"○"},"無","無時限、無完成確認；採購沒被要求清查在途單",true],
+ ["暫行版圖面","0703 5.5.3",{"申請單位":"▲","研發設變窗口":"▲","研發主管":"★"},"無",""],
+ ["（參考）BOM 立即變更與生管回信","0702 4.8.2.2-4.8.2.3",{"研發設變窗口":"▲","生管":"▲"},"無","只適用試產；生管須回信確認，0703 沒有沿用"]
+ ].map(([step,clause,roles,limit,problem,key])=>({step,clause,roles,limit,problem,key:!!key}));
+ const issues=[
+ ["核准前舊料號沒有凍結","無條文","RD 送出設變通知後、生管核准前，系統仍依舊 BOM 產生發包建議書，採購照單轉 PO","急件 ECR 提出時即在ERP把舊料號標記「設變待核，禁止轉單」；需確認ERP能否做到","生管、IT","G1a","高"],
+ ["生管 BOM 變更沒有時限、不用回覆","0703 5.4.6","只寫「有必要時」發信通知生管；生管不需回覆","改為「必須」通知；急件 4 小時、一般件 1 工作天內完成並回覆 RD（引用 0702 4.8.2.3）","研發、生管","G7","高"],
+ ["生管主管沒有代理人","無條文","主管不在時急件只能等","指定代理核准人，ERP權限同步設定；超時自動通知廠長／總經理","生管、IT","G7","高"],
+ ["採購沒有被通知 ECN／BOM 變更","0703 5.5.1","採購只在 ECR 會簽出現一次","ECN 與 BOM 變更通知名單加入採購；採購須清查舊料在途單並提出取消或改單","採購","G8","高"],
+ ["流程圖結案前沒有系統切換確認","0703 流程圖","「文管發行新圖面」後直接結案","在發行與結案之間加「生管 BOM 切換、舊料停購」與「採購在途單清查」，兩者完成才能結案","研發、文管","G7、G8","高"],
+ ["急件新料發包啟動太晚","無條文","核准後採購才開始找供應商","急件從 G1 起採購就先詢價與交期，G7 核准後當天下單","採購","G9","中"],
+ ["電子化表單回覆天數未定義","0703 4.1.2","寫「限定天數內回覆」，沒寫幾天","急件 1 天、一般件 3 工作天，逾期開 CAR","研發","G2","中"],
+ ["ECN 發行後各單位調整沒有確認","0703 5.5.1","相關單位「應」調整，沒有時限也沒有回報","各單位在 PLM／ERP回報完成，文管結案前檢查","文管","G6","中"],
+ ["超時沒有升級機制","0703 全篇","只有 4.1.2、5.4.3 可開 CAR","第一次逾期自動通知上一層主管，第二次開 CAR","各部門主管","全部","中"],
+ ["0702 與 0703 對 BOM 變更規定不一致","0702 4.3.1、4.8.2.3","開發／試產有生管回信規定，量產設變反而沒有","0703 直接引用 0702 的 BOM 變更通知內容與回信機制","研發","G7","低"],
+ ["舊料隔離沒有時限","0703 5.4.9","只寫隔離至 F 倉，沒有期限","1～3 工作天內完成隔離","工廠、倉庫","G10","低"],
+ ["通知靠 Email，追蹤靠人","—","PLM 與ERP沒有連動","長期評估 PLM 的 ECN 狀態自動同步到ERP（料號狀態、BOM 版次）","IT","—","低"]
+ ].map(([problem,clause,now,fix,owner,gate,pri])=>({problem,clause,now,fix,owner,gate,pri,status:'未處理',due:'',note:''}));
+ const cases=[{id:'c'+Date.now(),ecr:'ECR-範例-001',oldPn:'A-100-001-01',newPn:'A-100-001-02',urgent:true,desc:'客訴急件；第 1 天依舊 BOM 轉出 PO-0001（範例，時間為假設）',created:'2026-12-07',g:{
+  G1a:{start:'2026-12-07T09:00',end:'',note:'現行無此關卡，舊料號未凍結'},
+  G7:{start:'2026-12-07T09:00',end:'2026-12-09T17:00',note:'RD 第 1 天通知，生管主管第 3 天核准'},
+  G8:{start:'2026-12-09T17:00',end:'',note:'PO-0001 待取消或改單'}}}];
+ return {v:1,depts,gates,matrix,issues,cases,holidays:[]};
+}
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.gates)S=defaults();
+let tab=(location.hash||'').slice(1)||'dash', cur=(S.cases[0]||{}).id, ui={fstat:'',fq:''};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const nowLocal=()=>{const d=new Date();return ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const fmt=s=>s?s.replace('T',' '):'';
+function workdays(a,b){const hol=new Set(S.holidays);let s=new Date(a.getFullYear(),a.getMonth(),a.getDate());const e=new Date(b.getFullYear(),b.getMonth(),b.getDate());let n=0,k=0;while(s<e&&k++<4000){s.setDate(s.getDate()+1);const w=s.getDay();if(w&&w<6&&!hol.has(ymd(s)))n++}return n}
+function ev(c,g){
+ const r=(c.g||{})[g.id]||{};const lim=c.urgent?g.urgentH:g.normalD;const unit=c.urgent?'小時':'工作天';
+ if(r.skip)return{status:'略過',lim,unit};
+ if(lim===null||lim===''||lim===undefined)return{status:'不適用',lim:'',unit};
+ if(!r.start)return{status:'未開始',lim,unit};
+ const st=new Date(r.start),en=r.end?new Date(r.end):new Date();
+ const used=c.urgent?Math.round((en-st)/36e5*10)/10:workdays(st,en);
+ const over=used>Number(lim);
+ return{status:r.end?(over?'逾期完成':'準時完成'):(over?'逾期未完成':'進行中'),used,lim,unit};
+}
+const gatesOn=()=>S.gates.filter(g=>g.on);
+const badge=s=>`<span class="b b-${esc(s)}">${esc(s)}</span>`;
+const TABS=[['dash','總覽看板'],['cases','案件追蹤'],['gates','關卡與時限設定'],['matrix','現行會簽矩陣'],['issues','問題與改善建議'],['setup','設定與備份']];
+
+function renderTabs(){document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')}
+
+function viewDash(){
+ const rows=[];S.cases.forEach(c=>gatesOn().forEach(g=>rows.push({c,g,e:ev(c,g)})));
+ const n=s=>rows.filter(x=>x.e.status===s).length;
+ const late=rows.filter(x=>x.e.status==='逾期未完成').sort((a,b)=>(b.e.used/b.e.lim)-(a.e.used/a.e.lim));
+ const by={};rows.forEach(({g,e})=>{if(['未開始','不適用','略過'].includes(e.status))return;const o=by[g.owner]||(by[g.owner]={t:0,l:0,open:0});o.t++;if(e.status.startsWith('逾期'))o.l++;if(e.status==='逾期未完成')o.open++});
+ const dep=Object.entries(by).sort((a,b)=>b[1].l-a[1].l);
+ return `<div class="kpis">
+ <div class="kpi"><b>${S.cases.length}</b><span>設變案件</span></div>
+ <div class="kpi red"><b>${n('逾期未完成')}</b><span>逾期未完成關卡</span></div>
+ <div class="kpi"><b>${n('進行中')}</b><span>進行中關卡</span></div>
+ <div class="kpi"><b>${n('逾期完成')}</b><span>逾期完成關卡</span></div>
+ <div class="kpi"><b>${n('準時完成')}</b><span>準時完成關卡</span></div></div>
+ <div class="sec"><h2>現在逾期、還沒完成的關卡</h2><button class="pri" data-act="newcase">＋ 新增設變案件</button></div>
+ ${late.length?`<div class="scroll"><table><thead><tr><th>案件</th><th>料號</th><th>關卡</th><th>負責單位</th><th class="n">已耗用</th><th class="n">時限</th><th>超時處理</th><th></th></tr></thead><tbody>${late.map(({c,g,e})=>`<tr><td>${esc(c.ecr)}${c.urgent?' <span class="b b-逾期完成">急件</span>':''}</td><td>${esc(c.oldPn)}</td><td><b>${esc(g.id)}</b> ${esc(g.name)}</td><td>${esc(g.owner)}</td><td class="n" style="color:var(--red);font-weight:700">${e.used} ${e.unit}</td><td class="n">${e.lim} ${e.unit}</td><td>${esc(g.esc)}</td><td><button class="sm" data-act="open" data-id="${c.id}">開啟</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">目前沒有逾期未完成的關卡</div>'}
+ <div class="sec"><h2>各負責單位逾期狀況</h2></div><p class="hint">只計已開始的關卡。逾期率 = 逾期（含已完成）÷ 已開始。</p>
+ ${dep.length?`<div class="scroll"><table><thead><tr><th>負責單位</th><th class="n">已開始</th><th class="n">逾期</th><th class="n">逾期未完成</th><th style="width:40%">逾期率</th></tr></thead><tbody>${dep.map(([k,o])=>`<tr><td>${esc(k)}</td><td class="n">${o.t}</td><td class="n">${o.l}</td><td class="n">${o.open}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${o.t?o.l/o.t*100:0}%"></i></div><span class="n">${o.t?Math.round(o.l/o.t*100):0}%</span></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">還沒有已開始的關卡</div>'}`;
+}
+
+function caseSummary(c){const es=gatesOn().map(g=>ev(c,g).status);return{late:es.filter(s=>s==='逾期未完成').length,done:es.filter(s=>s==='準時完成'||s==='逾期完成').length,tot:es.filter(s=>!['不適用','略過'].includes(s)).length}}
+function viewCases(){
+ const q=ui.fq.toLowerCase();
+ const list=S.cases.filter(c=>{const s=caseSummary(c);if(ui.fstat==='late'&&!s.late)return false;if(ui.fstat==='open'&&s.done===s.tot)return false;return !q||[c.ecr,c.oldPn,c.newPn,c.desc].join(' ').toLowerCase().includes(q)});
+ const c=S.cases.find(x=>x.id===cur);
+ return `<div class="casebar"><button class="pri" data-act="newcase">＋ 新增案件</button>
+ <input placeholder="搜尋單號、料號" data-ui="fq" value="${esc(ui.fq)}">
+ <select data-ui="fstat"><option value="">全部案件</option><option value="late" ${ui.fstat==='late'?'selected':''}>有逾期未完成</option><option value="open" ${ui.fstat==='open'?'selected':''}>尚未全部完成</option></select><span class="hint" style="margin:0">共 ${list.length} 件</span></div>
+ <div class="cards">${list.map(x=>{const s=caseSummary(x);return `<button class="case" data-act="open" data-id="${x.id}" aria-current="${x.id===cur}"><b>${esc(x.ecr||'（未填單號）')} ${x.urgent?'<span class="b b-逾期完成">急件</span>':''}</b><small>${esc(x.oldPn)} → ${esc(x.newPn)}</small><br><small>完成 ${s.done}/${s.tot}${s.late?` ｜ <span style="color:var(--red);font-weight:700">逾期 ${s.late}</span>`:''}</small></button>`}).join('')||'<div class="empty" style="flex:1">沒有符合的案件</div>'}</div>
+ <div>${c?caseDetail(c):'<div class="empty">請從上方選一個案件，或新增案件</div>'}</div>`;
+}
+function caseDetail(c){
+ const i=S.cases.indexOf(c);const P=f=>`cases.${i}.${f}`;
+ const gs=gatesOn();
+ return `<div class="form">
+ <div><label>ECR／ECN 單號</label><input data-path="${P('ecr')}" value="${esc(c.ecr)}"></div>
+ <div><label>舊料號</label><input data-path="${P('oldPn')}" value="${esc(c.oldPn)}"></div>
+ <div><label>新料號</label><input data-path="${P('newPn')}" value="${esc(c.newPn)}"></div>
+ <div><label>建立日期</label><input type="date" data-path="${P('created')}" value="${esc(c.created)}"></div>
+ <div><label>案件類別</label><select data-path="${P('urgent')}" data-type="bool"><option value="1" ${c.urgent?'selected':''}>客訴急件（以小時計）</option><option value="0" ${!c.urgent?'selected':''}>一般件（以工作天計）</option></select></div>
+ <div style="grid-column:1/-1"><label>說明</label><input data-path="${P('desc')}" value="${esc(c.desc)}"></div></div>
+ <div class="timeline" aria-label="關卡進度">${gs.map(g=>`<i class="t-${esc(ev(c,g).status)}" title="${esc(g.id+' '+g.name+'：'+ev(c,g).status)}">${esc(g.id)}</i>`).join('')}</div>
+ <div class="scroll"><table><thead><tr><th>關卡</th><th>負責單位</th><th class="n">時限</th><th>開始時間</th><th>完成時間</th><th class="n">已耗用</th><th>狀態</th><th>略過</th><th>備註</th></tr></thead><tbody>
+ ${gs.map(g=>{const r=(c.g||{})[g.id]||{};const e=ev(c,g);const gp=f=>`cases.${i}.g.${g.id}.${f}`;
+ return `<tr class="${g.cat==='新增'?'newrow':''}"><td style="min-width:200px"><b>${esc(g.id)}</b> ${esc(g.name)}</td><td>${esc(g.owner)}</td><td class="n">${e.lim===''?'—':esc(e.lim)+' '+e.unit}</td>
+ <td style="min-width:190px"><div style="display:flex;gap:4px"><input type="datetime-local" data-path="${gp('start')}" value="${esc(r.start||'')}"><button class="sm" data-act="now" data-path="${gp('start')}" title="填入現在時間">現在</button></div></td>
+ <td style="min-width:190px"><div style="display:flex;gap:4px"><input type="datetime-local" data-path="${gp('end')}" value="${esc(r.end||'')}"><button class="sm" data-act="now" data-path="${gp('end')}" title="填入現在時間">現在</button></div></td>
+ <td class="n">${e.used!==undefined?e.used+' '+e.unit:''}</td><td>${badge(e.status)}</td>
+ <td><input type="checkbox" style="width:20px;min-height:20px" data-path="${gp('skip')}" data-type="check" ${r.skip?'checked':''} aria-label="略過此關卡"></td>
+ <td style="min-width:180px"><input data-path="${gp('note')}" value="${esc(r.note||'')}"></td></tr>`}).join('')}
+ </tbody></table></div>
+ <p class="hint">急件以實際經過小時計；一般件以工作天計（排除週六日與「設定」裡的假日）。完成時間留空時，以現在時間計算。</p>
+ <button class="dang" data-act="delcase" data-id="${c.id}">刪除此案件</button>`;
+}
+
+function symCell(path,v){return `<button class="sym" data-act="cycle" data-path="${path}" title="點擊切換：空白→▲→○→◎→★">${esc(v||'')}</button>`}
+function viewGates(){
+ return `<div class="sec"><h2>關卡與時限設定</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-act="addgate">＋ 新增關卡</button></div></div>
+ <p class="hint">直接修改後離開欄位即儲存。急件時限以小時、一般件以工作天計；留空代表該類案件不適用。取消「啟用」的關卡不會出現在案件裡。橘底為現行程序沒有、建議新增的關卡。▲發起／執行　○接收通知　◎會簽　★核准</p>
+ <div class="scroll"><table><thead><tr><th>啟用</th><th>代碼</th><th>類別</th><th>關卡名稱</th><th>主要負責單位</th><th class="n">急件(小時)</th><th class="n">一般件(工作天)</th><th>超時處理</th><th>建議修訂條文</th>${S.depts.map(d=>`<th style="writing-mode:vertical-rl;white-space:nowrap;padding:6px 2px">${esc(d)}</th>`).join('')}<th></th></tr></thead><tbody>
+ ${S.gates.map((g,i)=>`<tr class="${g.cat==='新增'?'newrow':''}"><td><input type="checkbox" style="width:20px;min-height:20px" data-path="gates.${i}.on" data-type="check" ${g.on?'checked':''}></td>
+ <td style="min-width:70px"><input data-path="gates.${i}.id" data-type="gid" value="${esc(g.id)}"></td>
+ <td style="min-width:120px"><select data-path="gates.${i}.cat">${['現行','現行補時限','新增'].map(o=>`<option ${g.cat===o?'selected':''}>${o}</option>`).join('')}</select></td>
+ <td style="min-width:230px"><input data-path="gates.${i}.name" value="${esc(g.name)}"></td>
+ <td style="min-width:140px"><input list="deptlist" data-path="gates.${i}.owner" value="${esc(g.owner)}"></td>
+ <td style="min-width:80px"><input type="number" min="0" step="0.5" data-path="gates.${i}.urgentH" data-type="num" value="${g.urgentH??''}"></td>
+ <td style="min-width:80px"><input type="number" min="0" step="0.5" data-path="gates.${i}.normalD" data-type="num" value="${g.normalD??''}"></td>
+ <td style="min-width:150px"><input data-path="gates.${i}.esc" value="${esc(g.esc)}"></td>
+ <td style="min-width:240px"><input data-path="gates.${i}.clause" value="${esc(g.clause)}"></td>
+ ${S.depts.map(d=>`<td style="padding:3px">${symCell(`gates.${i}.roles.${d}`,(g.roles||{})[d])}</td>`).join('')}
+ <td style="white-space:nowrap"><button class="sm" data-act="mv" data-k="gates" data-i="${i}" data-d="-1" aria-label="上移">↑</button> <button class="sm" data-act="mv" data-k="gates" data-i="${i}" data-d="1" aria-label="下移">↓</button> <button class="sm dang" data-act="del" data-k="gates" data-i="${i}">刪除</button></td></tr>`).join('')}
+ </tbody></table></div><datalist id="deptlist">${S.depts.map(d=>`<option value="${esc(d)}">`).join('')}<option value="各會簽單位"></datalist>`;
+}
+function viewMatrix(){
+ const cnt=(d,s)=>S.matrix.filter(r=>s?(r.roles||{})[d]===s:(r.roles||{})[d]).length;
+ return `<div class="sec"><h2>現行會簽矩陣（0703）</h2><button data-act="addrow">＋ 新增步驟</button></div>
+ <p class="hint">點符號格切換：空白→▲發起／執行→○接收通知→◎會簽→★核准。勾「重點」會標紅底。無時限的步驟：<b style="color:var(--red)">${S.matrix.filter(r=>r.limit.trim()==='無').length}</b> / ${S.matrix.length}</p>
+ <div class="scroll"><table><thead><tr><th>#</th><th>步驟</th><th>條文</th>${S.depts.map(d=>`<th style="writing-mode:vertical-rl;white-space:nowrap;padding:6px 2px">${esc(d)}</th>`).join('')}<th>現有時限</th><th>問題點</th><th>重點</th><th></th></tr></thead><tbody>
+ ${S.matrix.map((r,i)=>`<tr class="${r.key?'keyrow':''}"><td class="n">${i+1}</td><td style="min-width:170px"><input data-path="matrix.${i}.step" value="${esc(r.step)}"></td><td style="min-width:150px"><input data-path="matrix.${i}.clause" value="${esc(r.clause)}"></td>
+ ${S.depts.map(d=>`<td style="padding:3px">${symCell(`matrix.${i}.roles.${d}`,(r.roles||{})[d])}</td>`).join('')}
+ <td style="min-width:140px"><input data-path="matrix.${i}.limit" value="${esc(r.limit)}"></td><td style="min-width:260px"><input data-path="matrix.${i}.problem" value="${esc(r.problem)}"></td>
+ <td><input type="checkbox" style="width:20px;min-height:20px" data-path="matrix.${i}.key" data-type="check" ${r.key?'checked':''}></td>
+ <td style="white-space:nowrap"><button class="sm" data-act="mv" data-k="matrix" data-i="${i}" data-d="-1" aria-label="上移">↑</button> <button class="sm" data-act="mv" data-k="matrix" data-i="${i}" data-d="1" aria-label="下移">↓</button> <button class="sm dang" data-act="del" data-k="matrix" data-i="${i}">刪除</button></td></tr>`).join('')}
+ ${[['參與步驟數',''],['核准 ★','★'],['會簽 ◎','◎'],['接收通知 ○','○'],['發起／執行 ▲','▲']].map(([l,s])=>`<tr style="background:var(--soft)"><td></td><td colspan="2"><b>${l}</b></td>${S.depts.map(d=>`<td class="n" style="text-align:center;${s?'':'font-weight:800'}">${cnt(d,s)}</td>`).join('')}<td colspan="4"></td></tr>`).join('')}
+ </tbody></table></div>`;
+}
+function viewIssues(){
+ const c=p=>S.issues.filter(x=>x.pri===p).length, d=S.issues.filter(x=>x.status==='已完成').length;
+ return `<div class="kpis"><div class="kpi red"><b>${c('高')}</b><span>高優先</span></div><div class="kpi"><b>${c('中')}</b><span>中優先</span></div><div class="kpi"><b>${c('低')}</b><span>低優先</span></div><div class="kpi"><b>${d}/${S.issues.length}</b><span>已完成改善</span></div></div>
+ <div class="sec"><h2>問題與改善建議</h2><button data-act="addissue">＋ 新增問題</button></div>
+ <div class="scroll"><table><thead><tr><th>#</th><th>問題點</th><th>條文依據</th><th>現況</th><th>建議做法</th><th>負責單位</th><th>關卡</th><th>優先</th><th>處理狀態</th><th>預計完成</th><th>備註</th><th></th></tr></thead><tbody>
+ ${S.issues.map((x,i)=>{const t=(f,w)=>`<td style="min-width:${w}px"><textarea rows="2" data-path="issues.${i}.${f}">${esc(x[f])}</textarea></td>`;return `<tr class="${x.pri==='高'&&x.status!=='已完成'?'keyrow':''}"><td class="n">${i+1}</td>${t('problem',170)}<td style="min-width:110px"><input data-path="issues.${i}.clause" value="${esc(x.clause)}"></td>${t('now',200)}${t('fix',260)}<td style="min-width:110px"><input data-path="issues.${i}.owner" value="${esc(x.owner)}"></td><td style="min-width:70px"><input data-path="issues.${i}.gate" value="${esc(x.gate)}"></td>
+ <td style="min-width:70px"><select data-path="issues.${i}.pri">${['高','中','低'].map(o=>`<option ${x.pri===o?'selected':''}>${o}</option>`).join('')}</select></td>
+ <td style="min-width:100px"><select data-path="issues.${i}.status">${['未處理','進行中','已完成','暫緩'].map(o=>`<option ${x.status===o?'selected':''}>${o}</option>`).join('')}</select></td>
+ <td style="min-width:140px"><input type="date" data-path="issues.${i}.due" value="${esc(x.due)}"></td>${t('note',150)}<td><button class="sm dang" data-act="del" data-k="issues" data-i="${i}">刪除</button></td></tr>`}).join('')}
+ </tbody></table></div>`;
+}
+function viewSetup(){
+ return `<div class="sec"><h2>單位名單</h2><button data-act="adddept">＋ 新增單位</button></div><p class="hint">改名會同步更新關卡與矩陣中的符號。名稱不可含「.」。</p>
+ <div class="form">${S.depts.map((d,i)=>`<div style="display:flex;gap:4px"><input data-act-rename="${i}" value="${esc(d)}" aria-label="單位名稱"><button class="sm dang" data-act="deldept" data-i="${i}" aria-label="刪除單位">✕</button></div>`).join('')}</div>
+ <div class="sec"><h2>國定假日</h2></div><p class="hint">一般件計算工作天時排除這些日期，每行一個，格式 2027-01-01。</p>
+ <textarea rows="5" data-act-hol>${esc(S.holidays.join('\n'))}</textarea>
+ <div class="sec"><h2>備份與匯入</h2></div><p class="hint">資料只存在目前這個瀏覽器。建議每週匯出一次 JSON 存到「設計變更修正」資料夾；同事匯入同一份 JSON 即可看到相同資料。</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="pri" data-act="export">匯出 JSON 備份</button><button data-act="csv">匯出案件關卡 CSV（Excel 可開）</button><label style="display:inline-flex"><span class="sr" style="position:absolute;left:-9999px">匯入</span><input type="file" accept=".json,application/json" data-act-import style="max-width:260px"></label><button data-act="copy">複製 JSON</button></div>
+ <textarea id="io" rows="6" placeholder="也可以把 JSON 貼在這裡，再按「從文字框匯入」"></textarea>
+ <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button data-act="importtxt">從文字框匯入</button><button class="dang" data-act="reset">還原成預設資料</button></div>
+ <div class="sec"><h2>狀態判斷規則</h2></div>
+ <table><tbody><tr><td>${badge('未開始')}</td><td>還沒填開始時間</td></tr><tr><td>${badge('進行中')}</td><td>已開始、未完成，且未超過時限</td></tr><tr><td>${badge('逾期未完成')}</td><td>已開始、未完成，已超過時限</td></tr><tr><td>${badge('準時完成')}</td><td>完成時耗用 ≤ 時限</td></tr><tr><td>${badge('逾期完成')}</td><td>完成時耗用 &gt; 時限</td></tr><tr><td>${badge('不適用')}</td><td>該類案件沒有設時限（例如 G1a 只用於急件）</td></tr><tr><td>${badge('略過')}</td><td>在案件中勾選略過</td></tr></tbody></table>`;
+}
+function render(){
+ renderTabs();
+ const V={dash:viewDash,cases:viewCases,gates:viewGates,matrix:viewMatrix,issues:viewIssues,setup:viewSetup}[tab]||viewDash;
+ const y=scrollY;document.getElementById('main').innerHTML=V();scrollTo(0,y);
+}
+function setPath(path,val){const k=path.split('.');let o=S;for(let j=0;j<k.length-1;j++){if(o[k[j]]==null)o[k[j]]={};o=o[k[j]]}o[k[k.length-1]]=val}
+function getPath(path){return path.split('.').reduce((o,k)=>o==null?o:o[k],S)}
+function download(name,text,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('已下載 '+name)}catch(e){toast('無法下載，請用「複製 JSON」')}const io=document.getElementById('io');if(io)io.value=text}
+function load(txt){try{const d=JSON.parse(txt);if(!d.gates||!d.cases)throw 0;S=d;S.holidays=S.holidays||[];cur=(S.cases[0]||{}).id;save();render();toast('匯入完成')}catch(e){toast('格式不正確，匯入失敗')}}
+
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.ui){ui[t.dataset.ui]=t.value;render();return}
+ if(t.dataset.actRename!==undefined){const i=+t.dataset.actRename,old=S.depts[i],nw=t.value.trim().replace(/\./g,'');if(!nw||S.depts.includes(nw)){t.value=old;toast('名稱重複或空白');return}S.depts[i]=nw;[...S.gates,...S.matrix].forEach(r=>{if(r.roles&&old in r.roles){r.roles[nw]=r.roles[old];delete r.roles[old]}if(r.owner===old)r.owner=nw});save();render();return}
+ if(t.dataset.actHol!==undefined){S.holidays=t.value.split(/\s+/).filter(s=>/^\d{4}-\d{2}-\d{2}$/.test(s));save();toast('假日已更新');return}
+ if(t.dataset.actImport!==undefined){const f=t.files[0];if(f)f.text().then(load);return}
+ const p=t.dataset.path;if(!p)return;
+ let v=t.value;const ty=t.dataset.type;
+ if(ty==='num')v=v===''?null:Number(v);if(ty==='bool')v=v==='1';if(ty==='check')v=t.checked;
+ if(ty==='gid'){v=v.trim().replace(/[.\s]/g,'');const i=+p.split('.')[1],old=S.gates[i].id;if(!v||S.gates.some((g,j)=>j!==i&&g.id===v)){t.value=old;toast('代碼重複或空白');return}S.cases.forEach(c=>{if(c.g&&c.g[old]){c.g[v]=c.g[old];delete c.g[old]}})}
+ setPath(p,v);save();render();
+});
+document.addEventListener('input',e=>{if(e.target.dataset.ui==='fq'){ui.fq=e.target.value;const pos=e.target.selectionStart;render();const n=document.querySelector('[data-ui=fq]');n.focus();n.setSelectionRange(pos,pos)}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab){tab=b.dataset.tab;history.replaceState(null,'','#'+tab);render();return}
+ const a=b.dataset.act;if(!a)return;
+ const conf=(msg,fn)=>{if(b.dataset.armed){fn()}else{b.dataset.armed=1;const o=b.textContent;b.textContent=msg;setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=o}},3000)}};
+ if(a==='newcase'){const c={id:'c'+Date.now(),ecr:'',oldPn:'',newPn:'',urgent:true,desc:'',created:ymd(new Date()),g:{}};S.cases.unshift(c);cur=c.id;tab='cases';history.replaceState(null,'','#cases');save();render();document.querySelector('[data-path="cases.0.ecr"]')?.focus();return}
+ if(a==='open'){cur=b.dataset.id;tab='cases';history.replaceState(null,'','#cases');render();return}
+ if(a==='delcase')return conf('再按一次確認刪除',()=>{S.cases=S.cases.filter(c=>c.id!==b.dataset.id);cur=(S.cases[0]||{}).id;save();render();toast('案件已刪除')});
+ if(a==='now'){setPath(b.dataset.path,nowLocal());save();render();return}
+ if(a==='cycle'){const v=getPath(b.dataset.path)||'';const n=SYMS[(SYMS.indexOf(v)+1)%SYMS.length];const p=b.dataset.path.split('.');const roles=getPath(p.slice(0,-1).join('.'));if(n)roles[p.at(-1)]=n;else delete roles[p.at(-1)];save();render();return}
+ if(a==='mv'){const k=b.dataset.k,i=+b.dataset.i,j=i+(+b.dataset.d);if(j<0||j>=S[k].length)return;[S[k][i],S[k][j]]=[S[k][j],S[k][i]];save();render();return}
+ if(a==='del')return conf('確認？',()=>{S[b.dataset.k].splice(+b.dataset.i,1);save();render()});
+ if(a==='addgate'){let n=S.gates.length+1;while(S.gates.some(g=>g.id==='G'+n))n++;S.gates.push({id:'G'+n,cat:'新增',name:'新關卡',owner:'',roles:{},urgentH:8,normalD:2,esc:'',clause:'',on:true});save();render();return}
+ if(a==='addrow'){S.matrix.push({step:'新步驟',clause:'',roles:{},limit:'無',problem:'',key:false});save();render();return}
+ if(a==='addissue'){S.issues.push({problem:'',clause:'',now:'',fix:'',owner:'',gate:'',pri:'中',status:'未處理',due:'',note:''});save();render();return}
+ if(a==='adddept'){let n=1;while(S.depts.includes('新單位'+n))n++;S.depts.push('新單位'+n);save();render();return}
+ if(a==='deldept')return conf('確認？',()=>{const d=S.depts.splice(+b.dataset.i,1)[0];[...S.gates,...S.matrix].forEach(r=>r.roles&&delete r.roles[d]);save();render()});
+ if(a==='export'){download('設計變更管理系統_備份_'+ymd(new Date())+'.json',JSON.stringify(S,null,1),'application/json');return}
+ if(a==='copy'){const txt=JSON.stringify(S);const io=document.getElementById('io');io.value=txt;navigator.clipboard?.writeText(txt).then(()=>toast('已複製'),()=>{io.select();toast('請按 Ctrl+C 複製')});return}
+ if(a==='importtxt'){load(document.getElementById('io').value);return}
+ if(a==='reset')return conf('再按一次確認還原（會清除目前資料）',()=>{S=defaults();cur=S.cases[0].id;save();render();toast('已還原預設')});
+ if(a==='csv'){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['單號','舊料號','新料號','類別','關卡','關卡名稱','負責單位','時限','單位','開始','完成','已耗用','狀態','備註']];S.cases.forEach(c=>gatesOn().forEach(g=>{const r=(c.g||{})[g.id]||{},e=ev(c,g);rows.push([c.ecr,c.oldPn,c.newPn,c.urgent?'急件':'一般件',g.id,g.name,g.owner,e.lim,e.unit,fmt(r.start),fmt(r.end),e.used??'',e.status,r.note||''])}));download('設計變更案件關卡_'+ymd(new Date())+'.csv','﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');return}
+});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){tab=h;render()}});
+const tick=()=>{const d=new Date();document.getElementById('clock').textContent='現在時間 '+ymd(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+tick();setInterval(()=>{tick();if(!document.activeElement||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render()},60000);
+if(!TABS.some(t=>t[0]===tab))tab='dash';
+render();
+}
+</script>
+</body>
+</html>
