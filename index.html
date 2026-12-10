@@ -83,6 +83,14 @@ tr.newrow td{background:var(--new)}tr.keyrow td{background:var(--redbg)}
 dialog{border:2px solid var(--ink);border-radius:6px;max-width:min(680px,94vw);background:var(--bg);color:var(--ink)}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:4px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}.toast.on{opacity:1}
 @media(max-width:600px){table{font-size:13px}}
+.pgnav{margin-left:auto;display:flex;gap:6px}nav .pgnav button.pg{background:var(--bg);border:1px solid var(--ink);color:var(--ink)}nav .pgnav button.pg:hover{background:var(--ink);color:var(--bg)}
+.exlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin:6px 0 10px}
+.exbtn{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;border:1px solid var(--line);border-radius:6px;padding:9px 12px;font-weight:400;background:var(--bg)}
+.exbtn:hover{border-color:var(--ink)}.exbtn b{font-size:14px}.exbtn small{grid-column:1;color:var(--mut);font-size:12px;line-height:1.4}.exbtn i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:11px;font-weight:800;background:var(--ink);color:var(--bg);border-radius:4px;padding:2px 6px}
+dialog{max-width:min(900px,96vw)}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}.rpt{color:#000;font-size:12px}.rpt h1{font-size:22px;margin-bottom:4px}.rpt h2{font-size:16px;margin:14px 0 6px}.rpt h3{font-size:13px;margin:0 0 4px}.rgridc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rcell{break-inside:avoid;border:1px solid #ccc;border-radius:4px;padding:6px}.rcell svg.chart{max-height:230px}.rpt th{position:static;background:#222;color:#fff}.rpt .kpis{display:flex;gap:8px}}
+
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
 .thumb{display:flex;flex-direction:column;align-items:stretch;text-align:left;border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);font-weight:400;height:270px;overflow:hidden;cursor:zoom-in}
 .thumb:hover{border-color:var(--ink);box-shadow:0 2px 0 var(--ink)}.thumb>b{font-size:14px;margin-bottom:4px}
@@ -227,7 +235,7 @@ const gatesOn=()=>S.gates.filter(g=>g.on);
 const badge=s=>`<span class="b b-${esc(s)}">${esc(s)}</span>`;
 const TABS=[['dash','總覽看板'],['cases','案件追蹤'],['gates','關卡與時限設定'],['matrix','現行會簽矩陣'],['sign','部門會簽'],['issues','問題與改善建議'],['setup','設定與備份'],['admin','管理者']];
 
-function renderTabs(){document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')}
+function renderTabs(){const i=TABS.findIndex(t=>t[0]===tab),pv=TABS[(i-1+TABS.length)%TABS.length],nx=TABS[(i+1)%TABS.length];document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')+`<span class="pgnav"><button data-tab="${pv[0]}" class="pg" title="回上一頁：${pv[1]}">← 上一頁</button><button data-tab="${nx[0]}" class="pg" title="下一頁：${nx[1]}">下一頁 →</button></span>`}
 
 function viewDash(){
  const rows=[];S.cases.forEach(c=>gatesOn().forEach(g=>rows.push({c,g,e:ev(c,g)})));
@@ -614,7 +622,7 @@ function viewAdmin(){
  }else{
   charts=`<p class="hint">點任一張圖可以放大，並在圖下方調整時間、部門、簽核人、案號、料號等參數。${nf?`目前套用 ${nf} 個篩選條件。<button class="sm" data-act="fltclear">清除篩選</button>`:''}</p><div class="thumbs">${CHARTS.map(([id,l],i)=>{const ch=chartHTML(id);return `<button class="thumb" data-act="chart" data-k="${id}" aria-label="放大 ${esc(l)}"><b>${i+1}. ${esc(l)}</b><div class="tsvg">${ch.svg}</div></button>`}).join('')}</div>`;
  }
- return `<div class="sec" style="margin-top:0"><h2>管理者頁面</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-act="demo">產生示範資料</button><button class="dang" data-act="demodel">刪除示範資料</button><button data-act="colreset">重設所有欄寬</button><button data-act="admlogout">登出</button></div></div>
+ return `<div class="sec" style="margin-top:0"><h2>管理者頁面</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" data-act="ioimport">⬆ 匯入</button><button class="pri" data-act="ioexport">⬇ 匯出</button><button data-act="demo">產生示範資料</button><button class="dang" data-act="demodel">刪除示範資料</button><button data-act="colreset">重設所有欄寬</button><button data-act="admlogout">登出</button></div></div>
  <p class="hint">登入管理者後，所有頁面表格的欄位標題右側會出現拖曳把手，拖曳即可調整欄寬並自動儲存；雙擊把手可還原該表格。</p>
  <div class="kpis">${kp.map(([l,v,r])=>`<div class="kpi ${r?'red':''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
  <div class="sec"><h2>統計圖（8 張）</h2></div>${charts}
@@ -704,6 +712,99 @@ document.addEventListener('click',e=>{
 },true);
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-act=clearfdept]');if(!b)return;ui.fdept='';render();e.stopImmediatePropagation()},true);
 function caseLateFor(c,d){return gatesOn().some(g=>g.owner===d&&ev(c,g).status.startsWith('逾期'))}
+
+/* ===== 匯入／匯出 ===== */
+const CASE_COLS=[['ecr','ECR編號'],['ecn','ECN編號'],['name','品名'],['oldPn','舊料號'],['newPn','新料號'],['verB','變更前版本'],['verA','變更後版本'],['urgent','類別(一般件/急件)'],['created','建立日期(YYYY-MM-DD)'],['items','變更項目(用、分隔)'],['reason','變更原因'],['content','變更內容'],['desc','說明']];
+const csvQ=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+const toCSV=rows=>'﻿'+rows.map(r=>r.map(csvQ).join(',')).join('\r\n');
+function parseCSV(t){
+ t=t.replace(/^﻿/,'');const delim=(t.split('\n')[0].match(/\t/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?'\t':',';
+ const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+  else if(ch==='"')q=true;else if(ch===delim){row.push(f);f=''}else if(ch==='\n'){row.push(f.replace(/\r$/,''));rows.push(row);row=[];f=''}else f+=ch}
+ if(f!==''||row.length){row.push(f.replace(/\r$/,''));rows.push(row)}
+ return rows.filter(r=>r.some(x=>x.trim()!==''));
+}
+function normDate(s){s=(s||'').trim();let m=/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/.exec(s);if(m)return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);m=/^(\d{2,3})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/.exec(s);if(m)return (+m[1]+1911)+'-'+pad(+m[2])+'-'+pad(+m[3]);return s?s:ymd(new Date())}
+function importCases(text){
+ const rows=parseCSV(text);if(rows.length<2)return{err:'沒有資料列（第一列需為欄位名稱）'};
+ const head=rows[0].map(h=>h.trim());const idx=CASE_COLS.map(([k,l])=>{const short=l.replace(/\(.*\)/,'');return head.findIndex(h=>h===l||h===short||h.replace(/\(.*\)/,'')===short||h===k)});
+ if(idx[0]<0&&idx[3]<0)return{err:'找不到「ECR編號」或「舊料號」欄位，請用範本格式'};
+ let add=0,upd=0;
+ rows.slice(1).forEach(r=>{const o={};CASE_COLS.forEach(([k],j)=>{if(idx[j]>=0)o[k]=(r[idx[j]]||'').trim()});
+  if(!o.ecr&&!o.oldPn)return;
+  if('urgent' in o)o.urgent=/急/.test(o.urgent)||/^(1|y|yes|true|u)$/i.test(o.urgent);
+  if('created' in o)o.created=normDate(o.created);
+  if('items' in o)o.items=o.items?o.items.split(/[、,，;；\/]/).map(x=>x.trim()).filter(Boolean):[];
+  const ex=o.ecr?S.cases.find(c=>c.ecr===o.ecr):null;
+  if(ex){Object.keys(o).forEach(k=>{if(o[k]!==''&&o[k]!==undefined)ex[k]=o[k]});upd++}
+  else{S.cases.push(Object.assign({id:'c'+Date.now()+'_'+Math.random().toString(36).slice(2,6),ecr:'',oldPn:'',newPn:'',urgent:false,desc:'',created:ymd(new Date()),g:{},sign:{},stage:'ECR',items:[]},o));add++}
+ });
+ ensureSign();save();return{add,upd};
+}
+function dlFile(name,text,type){
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;(document.querySelector('dialog[open]')||document.body).appendChild(a);a.click();setTimeout(()=>a.remove(),100);toast('已下載 '+name)}catch(e){}
+ const ta=document.getElementById('ioOut');if(ta){ta.value=text;ta.closest('details')&&(ta.closest('details').open=true)}
+}
+function openBox(html){let dl=document.getElementById('dlg');if(!dl){dl=document.createElement('dialog');dl.id='dlg';document.body.appendChild(dl)}dl.innerHTML=html+`<div style="margin-top:12px"><button data-act="dlgclose">關閉</button></div>`;dl.showModal?dl.showModal():dl.setAttribute('open','')}
+function EX(){return ui.ex=ui.ex||{from:'',to:'',type:'',dept:''}}
+function exCases(){const f=EX();return S.cases.filter(c=>(!f.from||(c.created||'')>=f.from)&&(!f.to||(c.created||'')<=f.to)&&(!f.type||(f.type==='u')===!!c.urgent))}
+function exSignRows(){const f=EX(),cs=new Set(exCases());return signRows().filter(x=>cs.has(x.c)&&(!f.dept||x.d===f.dept))}
+const EXPORTS=[
+ ['cases','案件清單','每件一列：單號、料號、品名、版本、類別、建立日期、變更項目、原因、內容、關卡完成數與逾期數。','csv'],
+ ['gates','案件關卡明細','每件 × 每個關卡一列：開始、完成、耗用、時限、狀態。','csv'],
+ ['late','逾期清單','目前所有逾期的關卡與部門會簽（含已完成但超時），方便發給主管追蹤。','csv'],
+ ['sign','部門會簽明細','每件 × 每個部門一列：起始、應完成、實際完成、狀態、同意、簽核人、催簽次數、審議欄位。','csv'],
+ ['perf','各部門績效彙總','每個部門一列：會簽件數、完成、準時率、逾期、平均耗時、平均預計時數、催簽次數。','csv'],
+ ['template','案件匯入範本','空白 CSV 範本，用 Excel 填好後回到「匯入」上傳。','csv'],
+ ['report','列印／存成 PDF 報表','產生一頁報表：統計數字、8 張統計圖、逾期清單，可直接列印或另存 PDF。','print'],
+ ['json','完整備份 JSON','所有資料（案件、關卡、矩陣、改善建議、設定），可在另一台電腦匯入還原。','json']
+];
+function buildExport(k){
+ const cs=exCases(),gs=gatesOn(),d=ymd(new Date());
+ if(k==='template')return['設變案件匯入範本.csv',toCSV([CASE_COLS.map(x=>x[1]),['ECR-2026-001','','端子座','A-100-001-01','A-100-001-02','A','B','急件',d,'規格變更、料號變更','客訴：尺寸偏差','孔徑由 3.0 改 3.2','']])];
+ if(k==='cases')return['設變案件清單_'+d+'.csv',toCSV([[...CASE_COLS.map(x=>x[1].replace(/\(.*\)/,'')),'關卡已完成','關卡逾期']].concat(cs.map(c=>{const s=caseSummary(c);return[...CASE_COLS.map(([k])=>k==='urgent'?(c.urgent?'急件':'一般件'):k==='items'?(c.items||[]).join('、'):c[k]||''),s.done+'/'+s.tot,s.late]})))];
+ if(k==='gates')return['設變案件關卡明細_'+d+'.csv',toCSV([['單號','舊料號','新料號','類別','關卡','關卡名稱','負責單位','時限','單位','開始','完成','已耗用','狀態','備註']].concat(cs.flatMap(c=>gs.map(g=>{const r=(c.g||{})[g.id]||{},e=ev(c,g);return[c.ecr,c.oldPn,c.newPn,c.urgent?'急件':'一般件',g.id,g.name,g.owner,e.lim,e.unit,fmt(r.start),fmt(r.end),e.used??'',e.status,r.note||'']}))))];
+ if(k==='late'){const f=EX();const rows=[['來源','單號','舊料號','類別','關卡／部門','負責單位','開始','應完成／時限','完成','已耗用','狀態']];
+  cs.forEach(c=>gs.forEach(g=>{if(f.dept&&g.owner!==f.dept)return;const r=(c.g||{})[g.id]||{},e=ev(c,g);if(e.status.startsWith('逾期'))rows.push(['關卡',c.ecr,c.oldPn,c.urgent?'急件':'一般件',g.id+' '+g.name,g.owner,fmt(r.start),e.lim+' '+e.unit,fmt(r.end),e.used+' '+e.unit,e.status])}));
+  exSignRows().forEach(x=>{if(x.e.status.startsWith('逾期'))rows.push(['部門會簽 '+x.st,x.c.ecr,x.c.oldPn,x.c.urgent?'急件':'一般件',x.d,x.d,fmt(x.r.start),fmt(toLocal(x.e.due)),fmt(x.r.end),x.used+' 小時',x.e.status])});
+  return['設變逾期清單_'+d+'.csv',toCSV(rows)]}
+ if(k==='sign')return['部門會簽明細_'+d+'.csv',toCSV([['單號','舊料號','新料號','類別','階段','部門','起始時間','預計時數','應完成時間','實際完成','狀態','耗用(工作小時)','是否同意','簽核人','催簽次數','審議欄位','備註']].concat(exSignRows().map(x=>[x.c.ecr,x.c.oldPn,x.c.newPn,x.c.urgent?'急件':'一般件',x.st,x.d,fmt(x.r.start),x.plan,fmt(toLocal(x.e.due)),fmt(x.r.end),x.e.status,x.used,x.r.agree||'',x.r.signer||'',(x.r.rem||[]).length,Object.entries(x.r.f||{}).map(([a,b])=>a+':'+(Array.isArray(b)?b.join('/'):typeof b==='object'?(b.q||'')+' '+(b.o||''):b)).join('；'),x.r.note||''])))];
+ if(k==='perf'){const R=exSignRows();return['各部門績效彙總_'+d+'.csv',toCSV([['部門','會簽件數','已完成','準時完成','準時率','逾期未完成','逾期完成','平均耗時(工作小時)','平均預計時數','催簽次數']].concat(SIGN_DEPTS.map(dp=>{const rs=R.filter(x=>x.d===dp),dn=rs.filter(x=>x.r.end),ok=dn.filter(x=>x.e.status==='準時完成').length;const av=a=>rs.length?Math.round(a/rs.length*10)/10:'';return[dp,rs.length,dn.length,ok,dn.length?Math.round(ok/dn.length*100)+'%':'',rs.filter(x=>x.e.status==='逾期未完成').length,rs.filter(x=>x.e.status==='逾期完成').length,av(rs.reduce((a,x)=>a+x.used,0)),av(rs.reduce((a,x)=>a+x.plan,0)),rs.reduce((a,x)=>a+Math.max(0,(x.r.rem||[]).length-1),0)]}).filter(r=>r[1])))]}
+ if(k==='json')return['設計變更管理系統_備份_'+d+'.json',JSON.stringify(S,null,1)];
+}
+function printReport(){
+ const keep=ui.flt;const f=EX();ui.flt={from:f.from,to:f.to,dept:f.dept,signer:'',ecr:'',pn:'',type:f.type,stage:''};
+ const R=fRows(),late=[];exCases().forEach(c=>gatesOn().forEach(g=>{const e=ev(c,g);if(e.status==='逾期未完成')late.push([c.ecr,c.oldPn,g.id+' '+g.name,g.owner,e.used+' '+e.unit,e.lim+' '+e.unit])}));
+ const html=`<div class="rpt"><h1>設計變更管理報表</h1><p>產出時間 ${fmt(nowLocal())}｜範圍：${f.from||'不限'} ～ ${f.to||'不限'}｜${f.type==='u'?'急件':f.type==='n'?'一般件':'全部類別'}${f.dept?'｜'+esc(f.dept):''}</p>
+ <div class="kpis"><div class="kpi"><b>${exCases().length}</b><span>設變案件</span></div><div class="kpi"><b>${R.length}</b><span>部門會簽</span></div><div class="kpi red"><b>${R.filter(x=>x.e.status==='逾期未完成').length}</b><span>會簽逾期未完成</span></div><div class="kpi ok"><b>${R.filter(x=>x.e.status==='準時完成').length}</b><span>準時完成</span></div></div>
+ <div class="rgridc">${CHARTS.map(([id,l],i)=>`<div class="rcell"><h3>${i+1}. ${esc(l)}</h3>${chartHTML(id).svg}</div>`).join('')}</div>
+ <h2>逾期未完成的關卡</h2><table><thead><tr><th>單號</th><th>料號</th><th>關卡</th><th>負責單位</th><th>已耗用</th><th>時限</th></tr></thead><tbody>${late.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="6">無</td></tr>'}</tbody></table></div>`;
+ ui.flt=keep;
+ let d=document.getElementById('printArea');if(!d){d=document.createElement('div');d.id='printArea';document.body.appendChild(d)}d.innerHTML=html;
+ document.getElementById('dlg')?.close?.();setTimeout(()=>{try{window.print()}catch(e){toast('此環境無法列印，請用本機或 GitHub 版')}},150);
+}
+function ioExportHTML(){const f=EX();return `<h3 style="margin-bottom:6px">⬇ 匯出</h3><p class="hint">先選範圍，再按要匯出的項目。CSV 可以直接用 Excel 開啟。</p>
+ <div class="fbar"><div><label>建立日期（起）</label><input type="date" data-ex="from" value="${esc(f.from)}"></div><div><label>建立日期（迄）</label><input type="date" data-ex="to" value="${esc(f.to)}"></div><div><label>案件類別</label><select data-ex="type"><option value="">全部</option><option value="n" ${f.type==='n'?'selected':''}>一般件</option><option value="u" ${f.type==='u'?'selected':''}>急件</option></select></div><div><label>部門</label><select data-ex="dept"><option value="">全部</option>${SIGN_DEPTS.map(d=>`<option ${f.dept===d?'selected':''}>${d}</option>`).join('')}</select></div></div>
+ <div class="exlist">${EXPORTS.map(([k,l,dsc,t])=>`<button class="exbtn" data-act="doexport" data-k="${k}"><b>${esc(l)}</b><small>${esc(dsc)}</small><i>${t==='print'?'列印':t.toUpperCase()}</i></button>`).join('')}</div>
+ <details class="headbox"><summary>下載沒反應？在這裡複製內容</summary><textarea id="ioOut" rows="6" readonly></textarea></details>`}
+function ioImportHTML(){return `<h3 style="margin-bottom:6px">⬆ 匯入案件</h3>
+ <ol class="hint" style="padding-left:18px;margin:4px 0 10px"><li>先下載範本，用 Excel 填寫（一列一件；ECR編號相同的會更新，不同的會新增）。</li><li>在 Excel 另存成「CSV UTF-8」，選檔案上傳；或直接從 Excel 選取儲存格複製，貼到下方文字框。</li></ol>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button data-act="doexport" data-k="template">下載匯入範本 CSV</button><input type="file" accept=".csv,.txt,.tsv,text/csv" data-act-csv style="max-width:280px"></div>
+ <textarea id="ioIn" rows="6" placeholder="從 Excel 複製含標題列的儲存格，貼在這裡"></textarea>
+ <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="pri" data-act="doimport">匯入文字框內容</button></div>
+ <h3 style="margin:18px 0 6px;font-size:15px">還原完整備份（JSON）</h3><p class="hint">會取代目前所有資料，請先匯出備份。</p><input type="file" accept=".json,application/json" data-act-import style="max-width:280px">`}
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.ex!==undefined){EX()[t.dataset.ex]=t.value;e.stopImmediatePropagation();return}
+ if(t.dataset.actCsv!==undefined){const fl=t.files[0];if(fl)fl.text().then(tx=>{const r=importCases(tx);if(r.err)toast(r.err);else{render();toast(`匯入完成：新增 ${r.add} 件，更新 ${r.upd} 件`);document.getElementById('dlg')?.close?.()}});e.stopImmediatePropagation()}
+},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;if(!a)return;const stop=()=>e.stopImmediatePropagation();
+ if(a==='ioexport'){openBox(ioExportHTML());return stop()}
+ if(a==='ioimport'){openBox(ioImportHTML());return stop()}
+ if(a==='doexport'){const k=b.dataset.k;if(k==='report'){printReport();return stop()}const [n,tx]=buildExport(k);dlFile(n,tx,k==='json'?'application/json':'text/csv');return stop()}
+ if(a==='doimport'){const r=importCases(document.getElementById('ioIn').value||'');if(r.err)toast(r.err);else{render();toast(`匯入完成：新增 ${r.add} 件，更新 ${r.upd} 件`);document.getElementById('dlg')?.close?.()}return stop()}
+},true);
 
 if(/^#signdept=/.test(location.hash)){tab='sign';ui.sdept=decodeURIComponent(location.hash.slice(10))}
 
