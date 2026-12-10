@@ -75,6 +75,34 @@ tr.newrow td{background:var(--new)}tr.keyrow td{background:var(--redbg)}
 dialog{border:2px solid var(--ink);border-radius:6px;max-width:min(680px,94vw);background:var(--bg);color:var(--ink)}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:4px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}.toast.on{opacity:1}
 @media(max-width:600px){table{font-size:13px}}
+:root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624)}
+.chartbox{border-top:2px solid var(--ink);padding-top:12px;margin-top:6px}.chartbox h3{font-size:18px}
+svg.chart{width:100%;height:auto;display:block;max-width:900px;margin:6px 0 10px}
+svg.chart .grid{stroke:var(--line);stroke-width:1}svg.chart .tick{fill:var(--mut);font-size:12px}svg.chart .lab{fill:var(--ink);font-size:13px;font-weight:700}svg.chart .val{fill:var(--ink);font-size:12px;font-variant-numeric:tabular-nums}
+svg.chart .hit:hover rect[rx]{opacity:.8}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:6px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.login{max-width:420px;margin:40px auto;border:2px solid var(--ink);border-radius:6px;padding:22px}
+th{position:sticky}.colgrip{position:absolute;top:0;right:-4px;width:9px;height:100%;cursor:col-resize;z-index:3;touch-action:none}.colgrip::after{content:"";position:absolute;left:3px;top:20%;height:60%;border-left:3px solid var(--red);border-radius:2px;opacity:.75}.colgrip:hover::after{opacity:1}
+body.resizing{cursor:col-resize;user-select:none}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.chip{border-radius:99px;padding:5px 14px;min-height:34px;font-size:14px;border:1px solid var(--line);background:var(--bg)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.c-逾期未完成,.chip.c-逾期完成{border-color:var(--red);box-shadow:inset 0 -3px 0 var(--red)}.chip.c-進行中{box-shadow:inset 0 -3px 0 var(--warn)}.chip.c-準時完成{box-shadow:inset 0 -3px 0 var(--ok)}
+.opts{display:flex;flex-wrap:wrap;gap:4px 14px;padding-top:4px}.opt{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--ink)!important;cursor:pointer}.opt input{width:18px;min-height:18px;margin:0}
+details.headbox{border:1px solid var(--line);border-radius:4px;padding:8px 12px;margin:8px 0}details.headbox summary{cursor:pointer;font-weight:700}details.headbox[open] summary{margin-bottom:10px}
+.sform{border-top:2px solid var(--ink);padding-top:12px}
+.resp{border:2px solid var(--ink);border-radius:6px;padding:14px 16px;margin-top:10px}.resp h3{font-size:18px;margin-bottom:10px}
+.rgrid{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px 16px;align-items:start}.rl{font-weight:800;padding-top:7px}
+@media(max-width:640px){.rgrid{grid-template-columns:minmax(0,1fr)}.rl{padding-top:0}}
+.due{font-size:20px;font-variant-numeric:tabular-nums}
+.hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:4px;margin-bottom:4px;color:var(--mut)}.hrow.on{border-color:var(--ink);color:var(--ink);background:var(--soft)}
+.htag{font-weight:800;min-width:52px}.hrow em{font-style:normal;font-size:12px;font-weight:700;background:var(--red);color:#fff;border-radius:99px;padding:1px 8px}
+button.remind{font-size:16px;padding:8px 20px}
+table.kv th{position:static;width:110px}table.kv td{padding:7px 8px}
+.btnlink{display:inline-flex;align-items:center;border:1px solid var(--ink);border-radius:4px;padding:7px 14px;min-height:38px;font-weight:600;color:var(--ink);text-decoration:none}
+dialog textarea{font-size:13px;font-family:ui-monospace,Consolas,monospace}
+
 </style>
 <main class="band" id="main" style="padding-top:20px"></main>
 <p class="band hint" style="padding-top:0">資料存在這台電腦的瀏覽器裡。換電腦或給同事用，請到「設定與備份」匯出 JSON 再匯入。範例案件 A-100-001-01 的時間為假設，請改成實際紀錄。</p>
@@ -176,7 +204,7 @@ function ev(c,g){
 }
 const gatesOn=()=>S.gates.filter(g=>g.on);
 const badge=s=>`<span class="b b-${esc(s)}">${esc(s)}</span>`;
-const TABS=[['dash','總覽看板'],['cases','案件追蹤'],['gates','關卡與時限設定'],['matrix','現行會簽矩陣'],['issues','問題與改善建議'],['setup','設定與備份']];
+const TABS=[['dash','總覽看板'],['cases','案件追蹤'],['gates','關卡與時限設定'],['matrix','現行會簽矩陣'],['sign','部門會簽'],['issues','問題與改善建議'],['setup','設定與備份'],['admin','管理者']];
 
 function renderTabs(){document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')}
 
@@ -278,6 +306,7 @@ function viewIssues(){
 function viewSetup(){
  return `<div class="sec"><h2>單位名單</h2><button data-act="adddept">＋ 新增單位</button></div><p class="hint">改名會同步更新關卡與矩陣中的符號。名稱不可含「.」。</p>
  <div class="form">${S.depts.map((d,i)=>`<div style="display:flex;gap:4px"><input data-act-rename="${i}" value="${esc(d)}" aria-label="單位名稱"><button class="sm dang" data-act="deldept" data-i="${i}" aria-label="刪除單位">✕</button></div>`).join('')}</div>
+ <p class="hint" style="margin-top:20px">上班時間、各部門預設時數、部門 Email 和欄寬調整，在「管理者」頁（需密碼）。</p>
  <div class="sec"><h2>國定假日</h2></div><p class="hint">一般件計算工作天時排除這些日期，每行一個，格式 2027-01-01。</p>
  <textarea rows="5" data-act-hol>${esc(S.holidays.join('\n'))}</textarea>
  <div class="sec"><h2>備份與匯入</h2></div><p class="hint">資料只存在目前這個瀏覽器。建議每週匯出一次 JSON 存到「設計變更修正」資料夾；同事匯入同一份 JSON 即可看到相同資料。</p>
@@ -288,14 +317,309 @@ function viewSetup(){
  <table><tbody><tr><td>${badge('未開始')}</td><td>還沒填開始時間</td></tr><tr><td>${badge('進行中')}</td><td>已開始、未完成，且未超過時限</td></tr><tr><td>${badge('逾期未完成')}</td><td>已開始、未完成，已超過時限</td></tr><tr><td>${badge('準時完成')}</td><td>完成時耗用 ≤ 時限</td></tr><tr><td>${badge('逾期完成')}</td><td>完成時耗用 &gt; 時限</td></tr><tr><td>${badge('不適用')}</td><td>該類案件沒有設時限（例如 G1a 只用於急件）</td></tr><tr><td>${badge('略過')}</td><td>在案件中勾選略過</td></tr></tbody></table>`;
 }
 function render(){
+ ensureSign();
+ if(EXT){document.getElementById('tabs').style.display='none';document.getElementById('main').innerHTML=viewExt();return}
  renderTabs();
- const V={dash:viewDash,cases:viewCases,gates:viewGates,matrix:viewMatrix,issues:viewIssues,setup:viewSetup}[tab]||viewDash;
- const y=scrollY;document.getElementById('main').innerHTML=V();scrollTo(0,y);
+ const V={dash:viewDash,cases:viewCases,gates:viewGates,matrix:viewMatrix,issues:viewIssues,setup:viewSetup,sign:viewSign,admin:viewAdmin}[tab]||viewDash;
+ const y=scrollY;document.getElementById('main').innerHTML=V();applyColW();scrollTo(0,y);
 }
 function setPath(path,val){const k=path.split('.');let o=S;for(let j=0;j<k.length-1;j++){if(o[k[j]]==null)o[k[j]]={};o=o[k[j]]}o[k[k.length-1]]=val}
 function getPath(path){return path.split('.').reduce((o,k)=>o==null?o:o[k],S)}
 function download(name,text,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('已下載 '+name)}catch(e){toast('無法下載，請用「複製 JSON」')}const io=document.getElementById('io');if(io)io.value=text}
 function load(txt){try{const d=JSON.parse(txt);if(!d.gates||!d.cases)throw 0;S=d;S.holidays=S.holidays||[];cur=(S.cases[0]||{}).id;save();render();toast('匯入完成')}catch(e){toast('格式不正確，匯入失敗')}}
+
+/* ===== 部門會簽 ===== */
+const SIGN_DEPTS=['研發','業務','PM','工廠','生管','品保','採購','管理','總經理'];
+const HRS_OPTS=[1,2,4,8,16,24,40,80];
+const YN=['是','否'];
+const SF={ /* [key,label,type,options] type: yn|pick|multi|text|date|qty */
+ ECR:{
+  研發:[['mold','是否需要修模或重開模具','yn'],['trial','是否需要試產驗證','yn'],['horiz','是否需要水平展開','yn']],
+  業務:[['fgStock','庫存成品','pick',['出清庫存','申請報廢']],['onOrder','在途訂單','pick',['繼續完成','立即變更']]],
+  工廠:[['wip','在製品數量／版次','text'],['fg','成品庫存數／版次','text'],['part','零件庫存數／版次','text'],['jig','生技單位治具評估','pick',['沿用量產治具','新製治具']],['pack','包裝資料表','pick',['無須變更','修改變更／版次','上傳ERP']]],
+  採購:[['wip','在製品數量／版次','qty',['繼續完成','立即變更']],['stock','庫存品數量／版次','qty',['出清庫存','申請報廢']],['onway','在途訂單數量／版次','qty',['繼續完成','立即變更']]],
+  生管:[['freeze','舊料號已在ERP凍結（禁止轉單）','yn']]
+ },
+ ECN:{
+  研發:[['dwg','圖面更新','multi',['零件圖','組件圖','承認圖']],['horiz','是否已水平展開','yn'],['trialApply','試產申請日期','date'],['trialDone','試產完成日期','date']],
+  採購:[['po','舊料在途單清查（建議書／請購／PO）','pick',['無在途單','已取消','已改單','處理中']]],
+  品保:[['spec','品檢規範更新','yn'],['sample','簽樣是否更新','yn'],['verify','是否已完成測試／試產驗證','pick',['是','否','不需要']]],
+  工廠:[['fg','成品庫存數／版次＋處理方式','text'],['part','零件庫存數／版次＋處理方式','text'],['wip','在製品數量／版次＋處理方式','text'],['pack','包裝資料表是否已變更','pick',['是','否','不需要','上傳ERP']]],
+  管理:[['docs','所有文件／圖面是否更新、發佈','yn'],['done','完成項目','multi',['品檢規範','量產圖面','ERP資訊','PLM資料庫']]],
+  生管:[['bom','BOM 已在ERP變更','yn'],['stop','舊料號已設停購','yn']]
+ }
+};
+const CHG_ITEMS=['品名變更','規格變更','料號變更','製程變更','材料變更','其他變更'];
+const PUBLIC_URL='https://james-jj2.github.io/ecn-management-system/';
+function ensureSign(){
+ S.signCfg=S.signCfg||{};const c=S.signCfg;
+ c.ws=c.ws||'09:00';c.we=c.we||'18:00';if(c.bs===undefined)c.bs='12:00';if(c.be===undefined)c.be='13:00';
+ if(!c.url)c.url=/^https?:/.test(location.protocol)&&!/claude|anthropic/.test(location.host)?location.origin+location.pathname:PUBLIC_URL;
+ c.reply=c.reply||'';c.d=c.d||{};
+ const def={研發:[24,4],業務:[24,4],PM:[24,4],工廠:[24,8],生管:[8,4],品保:[24,8],採購:[16,8],管理:[16,8],總經理:[16,8]};
+ SIGN_DEPTS.forEach(d=>{c.d[d]=c.d[d]||{n:def[d][0],u:def[d][1],mail:''}});
+ S.cases.forEach(k=>{k.stage=k.stage||'ECR';k.sign=k.sign||{};k.items=k.items||[]});
+}
+const hm=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec(s||'');return m?(+m[1])*60+(+m[2]):null};
+function segs(){const c=S.signCfg,ws=hm(c.ws)??540,we=hm(c.we)??1080,bs=hm(c.bs),be=hm(c.be);return bs!=null&&be!=null&&ws<bs&&bs<be&&be<we?[[ws,bs],[be,we]]:[[ws,we]]}
+function isWork(d){const w=d.getDay();return w&&w<6&&!S.holidays.includes(ymd(d))}
+function addWork(start,h){
+ if(!start||h===null||h===''||isNaN(+h))return null;
+ const at=(d,m)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,m);
+ let t=new Date(start),rem=Math.round(+h*60);const sg=segs();
+ for(let k=0;k<5000;k++){
+  if(!isWork(t)){t=at(t,24*60);continue}
+  const m=t.getHours()*60+t.getMinutes();const s=sg.find(x=>m<x[1]);
+  if(!s){t=at(t,24*60);continue}
+  const from=Math.max(m,s[0]),av=s[1]-from;
+  if(rem<=av)return at(t,from+rem);
+  rem-=av;t=at(t,s[1]);
+ }return null;
+}
+const toLocal=d=>d?ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes()):'';
+function srec(c,st,d){c.sign[st]=c.sign[st]||{};const cf=S.signCfg.d[d]||{n:24,u:4};return c.sign[st][d]=c.sign[st][d]||{start:'',nh:cf.n,uh:cf.u,end:'',agree:'',signer:'',note:'',f:{},rem:[]}}
+function sEval(c,r){
+ const h=c.urgent?r.uh:r.nh;const due=r.start?addWork(r.start,h):null;
+ let status='未開始';
+ if(r.start){const now=r.end?new Date(r.end):new Date();status=r.end?(due&&now>due?'逾期完成':'準時完成'):(due&&now>due?'逾期未完成':'進行中')}
+ return{due,h,status,dueN:r.start?addWork(r.start,r.nh):null,dueU:r.start?addWork(r.start,r.uh):null};
+}
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+function caseHead(c){return{id:c.id,ecr:c.ecr,ecn:c.ecn||'',oldPn:c.oldPn,newPn:c.newPn,urgent:c.urgent,name:c.name||'',verB:c.verB||'',verA:c.verA||'',items:c.items||[],reason:c.reason||'',content:c.content||'',desc:c.desc||''}}
+function signLink(c,st,d){const r=srec(c,st,d);return S.signCfg.url.split('#')[0]+'#sign='+b64e({c:caseHead(c),st,d,r:{start:r.start,nh:r.nh,uh:r.uh},cfg:{ws:S.signCfg.ws,we:S.signCfg.we,bs:S.signCfg.bs,be:S.signCfg.be,hol:S.holidays},to:S.signCfg.reply})}
+function remindText(c,st,d){
+ const r=srec(c,st,d),e=sEval(c,r);
+ return `【設變${r.rem.length>1?'催簽':'會簽通知'}】${c.urgent?'急件':'一般件'}\n案件號碼：${c.ecr||'（未填）'}${c.ecn?' ／ ECN：'+c.ecn:''}\n料號：${c.oldPn||''} → ${c.newPn||''}\n會簽部門：${d}（${st} 審議）\n起始時間：${fmt(r.start)}\n應完成時間：${fmt(toLocal(e.due))}（${c.urgent?'急件':'一般件'} ${e.h} 工作小時）\n目前狀態：${e.status}\n請點下面連結填寫並回覆簽核：\n${signLink(c,st,d)}`;
+}
+function hrsInput(path,v,lbl){return `<input type="number" min="0" step="0.5" list="hrsList" data-path="${path}" data-type="num" value="${v??''}" aria-label="${lbl}" style="width:110px">`}
+function fieldHTML(st,d,r,P,ro){
+ const fs=(SF[st]||{})[d]||[];const f=r.f||{};const dis=ro?'disabled':'';
+ const one=([k,l,t,o])=>{const p=P+'.f.'+k,v=f[k];
+  if(t==='yn'||t==='pick'){const ops=t==='yn'?YN:o;return `<div><label>${esc(l)}</label><div class="opts">${ops.map(x=>`<label class="opt"><input type="radio" name="${esc(p)}" data-path="${p}" value="${esc(x)}" ${v===x?'checked':''} ${dis}>${esc(x)}</label>`).join('')}</div></div>`}
+  if(t==='multi')return `<div><label>${esc(l)}</label><div class="opts">${o.map(x=>`<label class="opt"><input type="checkbox" data-path="${p}" data-type="multi" value="${esc(x)}" ${(v||[]).includes(x)?'checked':''} ${dis}>${esc(x)}</label>`).join('')}</div></div>`;
+  if(t==='date')return `<div><label>${esc(l)}</label><input type="date" data-path="${p}" value="${esc(v||'')}" ${dis}></div>`;
+  if(t==='qty')return `<div><label>${esc(l)}</label><input data-path="${p}.q" value="${esc((v||{}).q||'')}" ${dis} style="margin-bottom:4px"><div class="opts">${o.map(x=>`<label class="opt"><input type="radio" name="${esc(p)}" data-path="${p}.o" value="${esc(x)}" ${(v||{}).o===x?'checked':''} ${dis}>${esc(x)}</label>`).join('')}</div></div>`;
+  return `<div><label>${esc(l)}</label><input data-path="${p}" value="${esc(v||'')}" ${dis}></div>`};
+ return `<div class="form sform">${fs.map(one).join('')}
+ <div><label>是否同意變更</label><div class="opts">${['同意','不同意'].map(x=>`<label class="opt"><input type="radio" name="${esc(P)}.agree" data-path="${P}.agree" value="${x}" ${r.agree===x?'checked':''} ${dis}>${x}</label>`).join('')}</div></div>
+ <div><label>簽核人</label><input data-path="${P}.signer" value="${esc(r.signer)}" ${dis}></div>
+ <div style="grid-column:1/-1"><label>備註</label><input data-path="${P}.note" value="${esc(r.note)}" ${dis}></div></div>`;
+}
+function respHTML(c,r,P,mode){
+ const e=sEval(c,r),act=c.urgent?'u':'n',ext=mode==='ext';
+ const row=(k,lbl)=>`<div class="hrow ${act===k?'on':''}"><span class="htag">${lbl}</span>${ext?`<b>${esc(r[k+'h'])}</b>`:hrsInput(P+'.'+k+'h',r[k+'h'],lbl+'小時')}<span>工作小時　→　${r.start?esc(fmt(toLocal(k==='n'?e.dueN:e.dueU))):'（填起始時間後自動計算）'}</span>${act===k?'<em>本案適用</em>':''}</div>`;
+ return `<div class="resp"><h3>部門回應</h3>
+ <div class="rgrid">
+  <div class="rl">1. 起始時間</div><div>${ext?`<b>${esc(fmt(r.start))||'—'}</b>`:`<div style="display:flex;gap:4px;max-width:300px"><input type="datetime-local" data-path="${P}.start" value="${esc(r.start)}"><button class="sm" data-act="now" data-path="${P}.start">現在</button></div>`}<p class="hint" style="margin:4px 0 0">發出會簽通知的時間；按「催簽」時若還沒填會自動帶入。</p></div>
+  <div class="rl">2. 應結束時間</div><div><b class="due">${e.due?esc(fmt(toLocal(e.due))):'—'}</b><p class="hint" style="margin:4px 0 0">自動計算：起始時間＋本案適用的預計時數，只算上班時間 ${esc(S.signCfg.ws)}–${esc(S.signCfg.we)}${segs().length>1?`（扣午休 ${esc(S.signCfg.bs)}–${esc(S.signCfg.be)}）`:''}，跳過週末與假日。</p></div>
+  <div class="rl">3. 預計應完成時間</div><div>${row('n','一般件')}${row('u','急件')}${ext?'':'<p class="hint" style="margin:4px 0 0">可從下拉選，也可直接輸入小時數。</p>'}</div>
+  <div class="rl">實際完成時間</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${ext?`<b>${esc(fmt(r.end))||'送出回覆時自動填入'}</b>`:`<div style="display:flex;gap:4px;max-width:300px"><input type="datetime-local" data-path="${P}.end" value="${esc(r.end)}"><button class="sm" data-act="now" data-path="${P}.end">現在</button></div>`} ${badge(e.status)}</div>
+  ${ext?'':`<div class="rl">4. 催簽</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="pri remind" data-act="remind" data-p="${P}">🔔 催簽</button><span class="hint" style="margin:0">${r.rem.length?`已通知 ${r.rem.length} 次，最近 ${esc(fmt(r.rem[r.rem.length-1]))}`:'尚未通知'}</span></div>`}
+ </div></div>`;
+}
+function headHTML(c,i,ro){
+ const P=f=>`cases.${i}.${f}`;const dis=ro?'disabled':'';
+ const inp=(f,l,w)=>`<div ${w?'style="grid-column:1/-1"':''}><label>${l}</label><input data-path="${P(f)}" value="${esc(c[f]||'')}" ${dis}></div>`;
+ return `<div class="form">${inp('ecr','ECR 編號（PLM）')}${inp('ecn','ECN 編號（PLM）')}${inp('name','品名')}${inp('oldPn','料號（變更前）')}${inp('newPn','料號（變更後）')}${inp('verB','變更前版本')}${inp('verA','變更後版本')}
+ <div><label>案件類別</label><select data-path="${P('urgent')}" data-type="bool" ${dis}><option value="0" ${!c.urgent?'selected':''}>一般件</option><option value="1" ${c.urgent?'selected':''}>急件</option></select></div>
+ <div style="grid-column:1/-1"><label>變更項目（可複選）</label><div class="opts">${CHG_ITEMS.map(x=>`<label class="opt"><input type="checkbox" data-path="${P('items')}" data-type="multi" value="${x}" ${(c.items||[]).includes(x)?'checked':''} ${dis}>${x}</label>`).join('')}</div></div>
+ ${inp('reason','變更原因',1)}${inp('content','變更內容',1)}</div>`;
+}
+function viewSign(){
+ if(!S.cases.length)return '<div class="empty">還沒有案件，請先到「案件追蹤」新增</div>';
+ let c=S.cases.find(x=>x.id===cur)||S.cases[0];cur=c.id;const i=S.cases.indexOf(c),st=c.stage,d=ui.sdept||'';
+ const chips=['',...SIGN_DEPTS].map(x=>{let cls='';if(x){const e=sEval(c,srec(c,st,x));cls='c-'+e.status}return `<button class="chip ${cls}" data-act="sdept" data-d="${x}" aria-pressed="${d===x}">${x||'全部部門'}</button>`}).join('');
+ let body;
+ if(!d){
+  body=`<div class="sec"><h2>${esc(st)} 各部門會簽狀況</h2><button data-act="remindall">🔔 通知所有尚未開始的部門</button></div>
+  <div class="scroll"><table><thead><tr><th>部門</th><th>起始時間</th><th class="n">一般件(小時)</th><th class="n">急件(小時)</th><th>應結束時間</th><th>實際完成</th><th>狀態</th><th>同意</th><th>簽核人</th><th class="n">催簽</th><th></th></tr></thead><tbody>
+  ${SIGN_DEPTS.map(x=>{const r=srec(c,st,x),e=sEval(c,r),P=`cases.${i}.sign.${st}.${x}`;return `<tr><td><b>${x}</b></td><td>${esc(fmt(r.start))||'—'}</td><td class="n" style="${c.urgent?'':'font-weight:800'}">${hrsInput(P+'.nh',r.nh,'一般件小時')}</td><td class="n" style="${c.urgent?'font-weight:800':''}">${hrsInput(P+'.uh',r.uh,'急件小時')}</td><td><b>${e.due?esc(fmt(toLocal(e.due))):'—'}</b></td><td>${esc(fmt(r.end))||'—'}</td><td>${badge(e.status)}</td><td>${esc(r.agree)}</td><td>${esc(r.signer)}</td><td class="n">${r.rem.length}</td><td style="white-space:nowrap"><button class="sm pri" data-act="remind" data-p="${P}">🔔 催簽</button> <button class="sm" data-act="sdept" data-d="${x}">開啟</button></td></tr>`}).join('')}
+  </tbody></table></div>`;
+ }else{
+  const r=srec(c,st,d),P=`cases.${i}.sign.${st}.${d}`;
+  body=`<div class="sec"><h2>${esc(d)}・${esc(st)} 審議</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-act="copylink" data-p="${P}">🔗 複製此部門的會簽連結</button></div></div>
+  ${fieldHTML(st,d,r,P,false)}${respHTML(c,r,P,'in')}`;
+ }
+ return `<div class="casebar"><label style="flex:0 0 auto;color:var(--mut);font-size:13px">案件</label><select data-ui-case style="flex:1 1 260px;width:auto">${S.cases.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc((x.ecr||'（未填單號）')+'｜'+(x.oldPn||'')+(x.urgent?'｜急件':''))}</option>`).join('')}</select>
+ <select data-path="cases.${i}.stage" style="flex:0 1 200px;width:auto"><option value="ECR" ${st==='ECR'?'selected':''}>ECR 工程變更申請單</option><option value="ECN" ${st==='ECN'?'selected':''}>ECN 工程變更通知單</option></select></div>
+ <details class="headbox" ${ui.headOpen?'open':''}><summary>${esc(st==='ECR'?'工程變更申請單（ECR）':'工程變更通知單（ECN）')}表頭：${esc(c.ecr||'（未填單號）')}｜${esc(c.oldPn||'')} → ${esc(c.newPn||'')}｜${c.urgent?'急件':'一般件'}（點開編輯）</summary>${headHTML(c,i,false)}</details>
+ <div class="chips" role="group" aria-label="部門">${chips}</div>${body}
+ <details class="headbox"><summary>匯入部門回覆碼</summary><p class="hint">部門從會簽連結回覆後，會寄回一段「ECR回覆碼」。貼在這裡按匯入，就會更新到對應案件與部門。</p><textarea id="replyIn" rows="3" placeholder="ECRREPLY:..."></textarea><button style="margin-top:6px" data-act="importreply">匯入回覆</button></details>
+ <datalist id="hrsList">${HRS_OPTS.map(h=>`<option value="${h}">`).join('')}</datalist>`;
+}
+/* ---- 外部會簽模式（從連結開啟） ---- */
+let EXT=null;
+if(/^#sign=/.test(location.hash)){try{EXT=b64d(location.hash.slice(6));const k='ecr-ext-'+EXT.c.id+'-'+EXT.st+'-'+EXT.d;let sv=null;try{sv=JSON.parse(localStorage.getItem(k))}catch(e){}EXT.key=k;EXT.rec=Object.assign({start:EXT.r.start,nh:EXT.r.nh,uh:EXT.r.uh,end:'',agree:'',signer:'',note:'',f:{},rem:[]},sv||{},{start:EXT.r.start,nh:EXT.r.nh,uh:EXT.r.uh})}catch(e){EXT={bad:1}}}
+if(EXT){S=JSON.parse(JSON.stringify(S));if(!EXT.bad){ensureSign();Object.assign(S.signCfg,EXT.cfg);S.holidays=EXT.cfg.hol||[]}}
+function viewExt(){
+ if(EXT.bad)return '<div class="empty">這個會簽連結格式不正確，請向發出通知的人重新索取。</div>';
+ const c=EXT.c,r=EXT.rec;
+ const hc=Object.assign({},c);
+ return `<div class="sec" style="margin-top:0"><h2>${esc(EXT.d)}・${esc(EXT.st)} 會簽</h2>${c.urgent?'<span class="b b-逾期完成">急件</span>':'<span class="b b-未開始">一般件</span>'}</div>
+ <table class="kv"><tbody><tr><th>ECR 編號</th><td>${esc(c.ecr)}</td><th>ECN 編號</th><td>${esc(c.ecn)||'—'}</td></tr><tr><th>品名</th><td>${esc(c.name)||'—'}</td><th>料號</th><td>${esc(c.oldPn)} → ${esc(c.newPn)}</td></tr><tr><th>版本</th><td>${esc(c.verB)||'—'} → ${esc(c.verA)||'—'}</td><th>變更項目</th><td>${esc((c.items||[]).join('、'))||'—'}</td></tr><tr><th>變更原因</th><td colspan="3">${esc(c.reason||c.desc)||'—'}</td></tr><tr><th>變更內容</th><td colspan="3">${esc(c.content)||'—'}</td></tr></tbody></table>
+ <h3 style="margin:22px 0 10px">${esc(EXT.d)} 審議欄位</h3>${fieldHTML(EXT.st,EXT.d,r,'EXTREC',false)}${respHTML(hc,r,'EXTREC','ext')}
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="pri" data-act="extsend">✔ 回覆簽核</button></div>
+ <p class="hint">按「回覆簽核」會產生回覆內容，可用 Email 寄回或複製貼到 LINE。你填的內容會暫存在這台電腦的瀏覽器。</p>`;
+}
+function showDlg(title,text,mailto){
+ let dl=document.getElementById('dlg');if(!dl){dl=document.createElement('dialog');dl.id='dlg';document.body.appendChild(dl)}
+ dl.innerHTML=`<h3 style="margin-bottom:10px">${esc(title)}</h3><textarea id="dlgTxt" rows="12" readonly>${esc(text)}</textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="pri" data-act="dlgcopy">複製文字（可貼到 LINE／Teams）</button>${mailto?`<a class="btnlink" href="${esc(mailto)}" target="_blank" rel="noopener">用 Email 寄出</a>`:''}<button data-act="dlgclose">關閉</button></div>`;
+ dl.showModal?dl.showModal():dl.setAttribute('open','');
+}
+function copyText(t){const ta=document.getElementById('dlgTxt');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('已複製'),()=>{if(ta){ta.select();toast('請按 Ctrl+C 複製')}})}
+function setExt(path,val){const k=path.split('.').slice(1);let o=EXT.rec;for(let j=0;j<k.length-1;j++){if(o[k[j]]==null)o[k[j]]={};o=o[k[j]]}o[k[k.length-1]]=val;try{localStorage.setItem(EXT.key,JSON.stringify(EXT.rec))}catch(e){}}
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.uiCase!==undefined){cur=t.value;render();e.stopImmediatePropagation();return}
+ const p=t.dataset.path;if(!p)return;
+ if(p.startsWith('EXTREC')){let v=t.value;if(t.dataset.type==='multi'){const a=(p.split('.').slice(1).reduce((o,k)=>o&&o[k],EXT.rec)||[]).filter(x=>x!==t.value);if(t.checked)a.push(t.value);v=a}setExt(p,v);e.stopImmediatePropagation();return}
+ if(t.dataset.type==='multi'){const a=(getPath(p)||[]).filter(x=>x!==t.value);if(t.checked)a.push(t.value);setPath(p,a);save();e.stopImmediatePropagation();return}
+ if(/^signCfg\./.test(p)){let v=t.value;if(t.dataset.type==='num')v=v===''?null:Number(v);setPath(p,v);save();render();toast('已儲存');e.stopImmediatePropagation()}
+},true);
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('headbox')&&e.target.querySelector('[data-path$=".ecr"]'))ui.headOpen=e.target.open},true);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;if(!a)return;
+ const recOf=P=>{const k=P.split('.');return{c:S.cases[+k[1]],st:k[3],d:k[4],r:getPath(P)||srec(S.cases[+k[1]],k[3],k[4])}};
+ if(a==='sdept'){ui.sdept=b.dataset.d;tab='sign';history.replaceState(null,'','#sign');render();e.stopImmediatePropagation();return}
+ if(a==='remind'||a==='copylink'){const {c,st,d}=recOf(b.dataset.p);const r=srec(c,st,d);
+  if(a==='copylink'){showDlg(d+' 會簽連結',signLink(c,st,d));e.stopImmediatePropagation();return}
+  if(!r.start)r.start=nowLocal();r.rem.push(nowLocal());save();render();
+  const txt=remindText(c,st,d),mail=S.signCfg.d[d]&&S.signCfg.d[d].mail;
+  showDlg(`${r.rem.length>1?'催簽':'會簽通知'}：${d}`,txt,'mailto:'+encodeURIComponent(mail||'')+'?subject='+encodeURIComponent(`【設變${r.rem.length>1?'催簽':'會簽'}】${c.ecr||''} ${c.oldPn||''} ${d}`)+'&body='+encodeURIComponent(txt));
+  e.stopImmediatePropagation();return}
+ if(a==='remindall'){const c=S.cases.find(x=>x.id===cur);const n=nowLocal();const lines=[];SIGN_DEPTS.forEach(d=>{const r=srec(c,c.stage,d);if(!r.start){r.start=n;r.rem.push(n);lines.push(remindText(c,c.stage,d))}});save();render();if(lines.length)showDlg(`已通知 ${lines.length} 個部門`,lines.join('\n\n────────\n\n'));else toast('所有部門都已通知過');e.stopImmediatePropagation();return}
+ if(a==='dlgcopy'){copyText(document.getElementById('dlgTxt').value);e.stopImmediatePropagation();return}
+ if(a==='dlgclose'){document.getElementById('dlg').close?.();document.getElementById('dlg').removeAttribute('open');e.stopImmediatePropagation();return}
+ if(a==='importreply'){const raw=(document.getElementById('replyIn').value||'').trim();const m=/ECRREPLY:([A-Za-z0-9_-]+)/.exec(raw);
+  try{const o=b64d(m[1]);const c=S.cases.find(x=>x.id===o.id);if(!c)throw 'nocase';const r=srec(c,o.st,o.d);Object.assign(r,o.r,{rem:r.rem,start:r.start||o.r.start});save();cur=c.id;ui.sdept=o.d;render();toast(`已匯入 ${o.d} 的回覆`)}catch(err){toast(err==='nocase'?'找不到對應的案件':'回覆碼不正確')}
+  e.stopImmediatePropagation();return}
+ if(a==='extsend'){const r=EXT.rec;if(!r.agree){toast('請先選擇是否同意變更');e.stopImmediatePropagation();return}if(!r.signer){toast('請填寫簽核人');e.stopImmediatePropagation();return}
+  if(!r.end)setExt('EXTREC.end',nowLocal());const c=EXT.c,ev2=sEval(c,r);
+  const code='ECRREPLY:'+b64e({id:c.id,st:EXT.st,d:EXT.d,r:{end:r.end,agree:r.agree,signer:r.signer,note:r.note,f:r.f}});
+  const txt=`【設變會簽回覆】${EXT.d}（${EXT.st}）\n案件號碼：${c.ecr}\n料號：${c.oldPn} → ${c.newPn}\n起始時間：${fmt(r.start)}\n應完成時間：${fmt(toLocal(ev2.due))}\n實際完成：${fmt(r.end)}（${ev2.status}）\n是否同意變更：${r.agree}\n簽核人：${r.signer}\n備註：${r.note||'—'}\n\n（以下回覆碼請貼到系統「部門會簽」頁匯入）\n${code}`;
+  render();showDlg('回覆簽核',txt,'mailto:'+encodeURIComponent(EXT.to||'')+'?subject='+encodeURIComponent(`【設變會簽回覆】${c.ecr} ${EXT.d}`)+'&body='+encodeURIComponent(txt));e.stopImmediatePropagation();return}
+},true);
+function viewSignCfg(){
+ const c=S.signCfg;
+ return `<div class="sec"><h2>部門會簽設定</h2></div><p class="hint">「應結束時間」只計算上班時間，並跳過週末與下方的國定假日。午休兩格都清空就不扣午休。</p>
+ <div class="form" style="max-width:760px"><div><label>上班時間</label><input type="time" data-path="signCfg.ws" value="${esc(c.ws)}"></div><div><label>下班時間</label><input type="time" data-path="signCfg.we" value="${esc(c.we)}"></div><div><label>午休開始</label><input type="time" data-path="signCfg.bs" value="${esc(c.bs)}"></div><div><label>午休結束</label><input type="time" data-path="signCfg.be" value="${esc(c.be)}"></div></div>
+ <div class="form" style="max-width:760px"><div style="grid-column:1/-1"><label>會簽連結使用的網址（同事要能打開）</label><input data-path="signCfg.url" value="${esc(c.url)}"></div><div style="grid-column:1/-1"><label>部門回覆寄回的 Email（你的信箱）</label><input type="email" data-path="signCfg.reply" value="${esc(c.reply)}" placeholder="例如 ecn@company.com"></div></div>
+ <div class="scroll" style="max-width:760px"><table><thead><tr><th>部門</th><th class="n">一般件預設(小時)</th><th class="n">急件預設(小時)</th><th>部門 Email（催簽收件人）</th></tr></thead><tbody>${SIGN_DEPTS.map(d=>`<tr><td><b>${d}</b></td><td class="n">${hrsInput(`signCfg.d.${d}.n`,c.d[d].n,'一般件')}</td><td class="n">${hrsInput(`signCfg.d.${d}.u`,c.d[d].u,'急件')}</td><td><input type="email" data-path="signCfg.d.${d}.mail" value="${esc(c.d[d].mail)}"></td></tr>`).join('')}</tbody></table></div>
+ <p class="hint">預設時數只套用到之後才建立會簽紀錄的部門；已建立的可在「部門會簽」頁逐筆修改。</p>
+ <datalist id="hrsList">${HRS_OPTS.map(h=>`<option value="${h}">`).join('')}</datalist>`;
+}
+/* ===== 管理者頁面 ===== */
+const ADMIN_KEY='ecr-admin-ok';
+function workHours(a,b){
+ if(!a||!b||b<=a)return 0;const sg=segs();let t=new Date(a.getFullYear(),a.getMonth(),a.getDate()),min=0;
+ for(let k=0;k<3000&&t<=b;k++){if(isWork(t)){sg.forEach(([s,e])=>{const s0=new Date(t.getFullYear(),t.getMonth(),t.getDate(),0,s),e0=new Date(t.getFullYear(),t.getMonth(),t.getDate(),0,e);const x=Math.max(s0,a),y=Math.min(e0,b);if(y>x)min+=(y-x)/6e4})}t=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1)}
+ return Math.round(min/6)/10;
+}
+function signRows(){const out=[];S.cases.forEach(c=>Object.entries(c.sign||{}).forEach(([st,o])=>Object.entries(o||{}).forEach(([d,r])=>{if(!r||!r.start)return;const e=sEval(c,r);out.push({c,st,d,r,e,used:workHours(new Date(r.start),r.end?new Date(r.end):new Date()),plan:+(c.urgent?r.uh:r.nh)||0})})));return out}
+const CHARTS=[
+ ['ontime','各部門會簽準時率'],['late','各部門逾期件數'],['status','會簽狀態分布'],['month','每月新增設變案件'],['hours','各部門平均耗時與預計時數'],['gate','各關卡逾期次數（G1–G12）']
+];
+function hbar(items,series,unit,max){
+ if(!items.length)return '<div class="empty">還沒有資料。開始部門會簽或填寫關卡時間後就會出現，也可以按下方「產生示範資料」先看效果。</div>';
+ const ns=series.length,bh=16,gap=2,rowH=ns*bh+(ns-1)*gap,rowGap=14,L=96,W=760,R=70,plotW=W-L-R;
+ let mx=max||Math.max(1,...items.flatMap(i=>i.values));let stp=max?max/4:(()=>{const r=mx/4,e=Math.pow(10,Math.floor(Math.log10(r)));return [1,2,5,10].map(x=>x*e).find(x=>x>=r)})();if(!max)mx=Math.ceil(mx/stp)*stp;const H=items.length*(rowH+rowGap)+28;
+ const ticks=[];for(let v=0;v<=mx+1e-9;v+=stp)ticks.push(v);
+ let s=`<svg viewBox="0 0 ${W} ${H}" class="chart" role="img">`;
+ ticks.forEach(v=>{const x=L+v/mx*plotW;s+=`<line x1="${x}" x2="${x}" y1="0" y2="${H-22}" class="grid"/><text x="${x}" y="${H-6}" class="tick" text-anchor="middle">${Math.round(v*10)/10}${unit==='%'?'%':''}</text>`});
+ items.forEach((it,i)=>{const y0=i*(rowH+rowGap)+4;s+=`<text x="${L-8}" y="${y0+rowH/2+5}" class="lab" text-anchor="end">${esc(it.label)}</text>`;
+  it.values.forEach((v,j)=>{const y=y0+j*(bh+gap),w=Math.max(v>0?3:0,v/mx*plotW);const col=it.colors?it.colors[j]:series[j].color;
+   s+=`<g class="hit"><rect x="${L}" y="${y-1}" width="${plotW}" height="${bh+2}" fill="transparent"/><rect x="${L}" y="${y}" width="${w}" height="${bh}" rx="3" fill="${col}"/><text x="${L+w+6}" y="${y+bh-3}" class="val">${Math.round(v*10)/10}${unit==='%'?'%':' '+unit}</text><title>${esc(it.label)}${ns>1?'｜'+esc(series[j].name):''}：${Math.round(v*10)/10}${unit==='%'?'%':' '+unit}${it.tip?'（'+esc(it.tip[j]||'')+'）':''}</title></g>`})});
+ return s+'</svg>';
+}
+function vcol(items,series,unit){
+ if(!items.length)return '<div class="empty">還沒有資料。</div>';
+ const ns=series.length,W=760,H=300,L=40,B=30,T=14,plotH=H-B-T,plotW=W-L-10;const mx=Math.max(1,...items.flatMap(i=>i.values));
+ const gw=plotW/items.length,bw=Math.min(28,(gw-16)/ns);
+ let s=`<svg viewBox="0 0 ${W} ${H}" class="chart" role="img">`;
+ const step=Math.max(1,Math.ceil(mx/4));for(let v=0;v<=mx;v+=step){const y=T+plotH-v/mx*plotH;s+=`<line x1="${L}" x2="${W-10}" y1="${y}" y2="${y}" class="grid"/><text x="${L-6}" y="${y+4}" class="tick" text-anchor="end">${v}</text>`}
+ items.forEach((it,i)=>{const cx=L+gw*i+gw/2;s+=`<text x="${cx}" y="${H-10}" class="tick" text-anchor="middle">${esc(it.label)}</text>`;
+  it.values.forEach((v,j)=>{const x=cx-(ns*bw+(ns-1)*2)/2+j*(bw+2),h=v/mx*plotH;s+=`<g class="hit"><rect x="${x-2}" y="${T}" width="${bw+4}" height="${plotH}" fill="transparent"/><rect x="${x}" y="${T+plotH-h}" width="${bw}" height="${h}" rx="3" fill="${series[j].color}"/>${v?`<text x="${x+bw/2}" y="${T+plotH-h-4}" class="val" text-anchor="middle">${v}</text>`:''}<title>${esc(it.label)}｜${esc(series[j].name)}：${v} ${unit}</title></g>`})});
+ return s+'</svg>';
+}
+const legend=ser=>ser.length>1?`<div class="legend">${ser.map(x=>`<span><i style="background:${x.color}"></i>${esc(x.name)}</span>`).join('')}</div>`:'';
+function tableOf(head,rows){return `<details class="headbox"><summary>表格檢視</summary><div class="scroll"><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${i?'n':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`}
+function chartHTML(k){
+ const R=signRows(),S1='var(--s1)',S2='var(--s2)';
+ const byD=SIGN_DEPTS.map(d=>({d,rows:R.filter(x=>x.d===d)}));
+ if(k==='ontime'){const it=byD.map(({d,rows})=>{const done=rows.filter(x=>x.r.end),ok=done.filter(x=>x.e.status==='準時完成').length;return{label:d,values:[done.length?ok/done.length*100:0],n:done.length,ok}}).filter(x=>x.n);
+  return {cap:'已完成會簽中，準時完成的比例。只計已填實際完成時間的紀錄。',svg:hbar(it,[{name:'準時率',color:S1}],'%',100),tbl:tableOf(['部門','已完成','準時','準時率'],it.map(x=>[x.label,x.n,x.ok,Math.round(x.values[0])+'%']))}}
+ if(k==='late'){const it=byD.map(({d,rows})=>({label:d,values:[rows.filter(x=>x.e.status==='逾期未完成').length,rows.filter(x=>x.e.status==='逾期完成').length]})).filter(x=>x.values[0]+x.values[1]);const ser=[{name:'逾期未完成',color:S2},{name:'逾期完成',color:S1}];
+  return {cap:'依部門統計目前逾期的會簽件數，分成還沒完成和已完成但超時。',svg:legend(ser)+hbar(it,ser,'件'),tbl:tableOf(['部門','逾期未完成','逾期完成'],it.map(x=>[x.label,...x.values]))}}
+ if(k==='status'){const st=['逾期未完成','進行中','逾期完成','準時完成'],col={逾期未完成:'var(--red)',進行中:'var(--warn)',逾期完成:'var(--mut)',準時完成:'var(--ok)'};const it=st.map(s=>({label:s,values:[R.filter(x=>x.e.status===s).length],colors:[col[s]]}));
+  return {cap:'所有已發出通知的部門會簽，依目前狀態分類。',svg:R.length?hbar(it,[{name:'件數',color:S1}],'件'):hbar([],[],''),tbl:tableOf(['狀態','件數'],it.map(x=>[x.label,x.values[0]]))}}
+ if(k==='month'){const m={};S.cases.forEach(c=>{const k2=(c.created||'').slice(0,7);if(!k2)return;m[k2]=m[k2]||[0,0];m[k2][c.urgent?1:0]++});const ks=Object.keys(m).sort().slice(-12);const it=ks.map(x=>({label:x.slice(2).replace('-','/'),values:m[x]}));const ser=[{name:'一般件',color:S1},{name:'急件',color:S2}];
+  return {cap:'依案件建立日期統計每月新增的設變案件，最多顯示最近 12 個月。',svg:legend(ser)+vcol(it,ser,'件'),tbl:tableOf(['月份','一般件','急件'],ks.map(x=>[x,...m[x]]))}}
+ if(k==='hours'){const it=byD.map(({d,rows})=>{const n=rows.length;return{label:d,values:[n?rows.reduce((a,x)=>a+x.used,0)/n:0,n?rows.reduce((a,x)=>a+x.plan,0)/n:0],n}}).filter(x=>x.n);const ser=[{name:'實際平均耗時',color:S1},{name:'預計時數平均',color:S2}];
+  return {cap:'每個部門從起始時間到完成（未完成算到現在）的平均工作小時，和預計時數比較。只計上班時間。',svg:legend(ser)+hbar(it,ser,'小時'),tbl:tableOf(['部門','筆數','實際平均(小時)','預計平均(小時)'],it.map(x=>[x.label,x.n,Math.round(x.values[0]*10)/10,Math.round(x.values[1]*10)/10]))}}
+ if(k==='gate'){const it=gatesOn().map(g=>{let a=0,b=0;S.cases.forEach(c=>{const s=ev(c,g).status;if(s==='逾期未完成')a++;if(s==='逾期完成')b++});return{label:g.id,values:[a,b]}}).filter(x=>x.values[0]+x.values[1]);const ser=[{name:'逾期未完成',color:S2},{name:'逾期完成',color:S1}];
+  return {cap:'依「案件追蹤」的關卡時間統計，每個關卡逾期的次數。',svg:legend(ser)+hbar(it,ser,'次'),tbl:tableOf(['關卡','逾期未完成','逾期完成'],it.map(x=>[x.label,...x.values]))}}
+}
+function viewAdmin(){
+ let ok=false;try{ok=sessionStorage.getItem(ADMIN_KEY)==='1'}catch(e){}
+ if(!ok)return `<div class="login"><h2>管理者登入</h2><p class="hint">請輸入管理者密碼。</p><div style="display:flex;gap:8px"><input type="password" id="admPw" placeholder="密碼" autocomplete="off" style="max-width:220px"><button class="pri" data-act="admlogin">登入</button></div></div>`;
+ const k=ui.chart||'ontime',ch=chartHTML(k),R=signRows();
+ const kp=[['已通知會簽',R.length],['逾期未完成',R.filter(x=>x.e.status==='逾期未完成').length,1],['準時完成',R.filter(x=>x.e.status==='準時完成').length],['設變案件',S.cases.length]];
+ return `<div class="sec" style="margin-top:0"><h2>管理者頁面</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-act="demo">產生示範資料</button><button class="dang" data-act="demodel">刪除示範資料</button><button data-act="colreset">重設所有欄寬</button><button data-act="admlogout">登出</button></div></div>
+ <p class="hint">登入管理者後，所有頁面表格的欄位標題右側會出現拖曳把手，拖曳即可調整欄寬並自動儲存；雙擊把手可還原該表格。</p>
+ <div class="kpis">${kp.map(([l,v,r])=>`<div class="kpi ${r?'red':''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+ <div class="sec"><h2>統計圖</h2></div>
+ <div class="chips" role="tablist" aria-label="統計圖">${CHARTS.map(([id,l],i)=>`<button class="chip" data-act="chart" data-k="${id}" aria-pressed="${k===id}">${i+1}. ${l}</button>`).join('')}</div>
+ <div class="chartbox"><h3>${esc(CHARTS.find(x=>x[0]===k)[1])}</h3><p class="hint">${esc(ch.cap)}</p>${ch.svg}${ch.tbl}</div>
+ ${viewSignCfg()}
+ <div class="sec"><h2>管理者密碼</h2></div><div style="display:flex;gap:8px;max-width:420px"><input type="password" id="admNew" placeholder="新密碼" autocomplete="new-password"><button data-act="admpw">變更密碼</button></div>
+ <p class="hint">這個密碼只是簡單的門檻，用來避免同事誤改設定；網頁原始碼和瀏覽器資料都看得到，不是真正的資安保護。</p>`;
+}
+function makeDemo(){
+ let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+ const months=['2026-08','2026-09','2026-10','2026-11','2026-12'];const list=[];
+ for(let n=0;n<9;n++){const mo=months[n%5],day=3+Math.floor(rnd()*20),urgent=rnd()<.45;const created=`${mo}-${pad(day)}`;
+  const c={id:'demo'+n+'_'+Date.now(),demo:true,ecr:'示範-ECR-'+pad(n+1),ecn:'',oldPn:'D-200-'+pad(n+1)+'-01',newPn:'D-200-'+pad(n+1)+'-02',urgent,desc:'示範資料',created,stage:'ECR',items:['規格變更'],sign:{ECR:{}},g:{}};
+  SIGN_DEPTS.forEach(d=>{const cf=S.signCfg.d[d];const st=new Date(created+'T09:00');st.setHours(9+Math.floor(rnd()*6));const plan=urgent?cf.u:cf.n;const used=plan*(0.4+rnd()*1.3);const r={start:toLocal(st),nh:cf.n,uh:cf.u,end:'',agree:'同意',signer:'示範',note:'',f:{},rem:[toLocal(st)]};const due=addWork(r.start,used);if(n<7||rnd()<.5)r.end=toLocal(due);c.sign.ECR[d]=r});
+  gatesOn().forEach(g=>{const lim=urgent?g.urgentH:g.normalD;if(lim==null||rnd()<.3)return;const st=new Date(created+'T09:00');st.setDate(st.getDate()+Math.floor(rnd()*4));const en=new Date(st);if(urgent)en.setHours(en.getHours()+Math.round(lim*(0.5+rnd())));else en.setDate(en.getDate()+Math.round(lim*(0.6+rnd()*1.2)));c.g[g.id]={start:toLocal(st),end:rnd()<.85?toLocal(en):'',note:''}});
+  list.push(c)}
+ S.cases.push(...list);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;if(!a)return;
+ const stop=()=>e.stopImmediatePropagation();
+ if(a==='admlogin'){const v=(document.getElementById('admPw')||{}).value;if(v===String(S.signCfg.pw||'888')){try{sessionStorage.setItem(ADMIN_KEY,'1')}catch(x){}render();toast('已登入管理者頁面')}else toast('密碼錯誤');return stop()}
+ if(a==='admlogout'){try{sessionStorage.removeItem(ADMIN_KEY)}catch(x){}render();return stop()}
+ if(a==='admpw'){const v=(document.getElementById('admNew').value||'').trim();if(v.length<3){toast('密碼至少 3 個字');return stop()}S.signCfg.pw=v;save();toast('密碼已變更');document.getElementById('admNew').value='';return stop()}
+ if(a==='colreset'){S.colW={};save();render();toast('已還原所有欄寬');return stop()}
+ if(a==='chart'){ui.chart=b.dataset.k;render();return stop()}
+ if(a==='demo'){if(S.cases.some(c=>c.demo)){toast('已經有示範資料');return stop()}makeDemo();save();render();toast('已加入 9 件示範案件');return stop()}
+ if(a==='demodel'){const n=S.cases.filter(c=>c.demo).length;S.cases=S.cases.filter(c=>!c.demo);cur=(S.cases[0]||{}).id;save();render();toast(n?`已刪除 ${n} 件示範案件`:'沒有示範資料');return stop()}
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='admPw'){document.querySelector('[data-act=admlogin]')?.click()}});
+
+/* ===== 欄寬調整（管理者） ===== */
+const isAdmin=()=>{try{return sessionStorage.getItem(ADMIN_KEY)==='1'}catch(e){return false}};
+function applyColW(){
+ const adm=isAdmin();S.colW=S.colW||{};
+ document.querySelectorAll('#main table').forEach((t,ti)=>{
+  if(!t.tHead||t.classList.contains('kv'))return;const ths=[...t.tHead.rows[0].cells];const key=tab+':'+ti+':'+ths.length;const w=S.colW[key];
+  if(w&&w.length===ths.length){t.style.tableLayout='fixed';t.style.width=w.reduce((a,b)=>a+b,0)+'px';t.style.minWidth='0';ths.forEach((th,i)=>{th.style.width=w[i]+'px';th.style.whiteSpace='normal'});t.querySelectorAll('td').forEach(td=>{td.style.minWidth='0';td.style.overflow='hidden'})}
+  if(!adm)return;
+  ths.forEach((th,i)=>{const g=document.createElement('span');g.className='colgrip';g.title='拖曳調整欄寬（雙擊還原此表）';th.appendChild(g);
+   g.addEventListener('dblclick',ev=>{ev.stopPropagation();delete S.colW[key];save();render();toast('已還原此表欄寬')});
+   g.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();
+    const cur=S.colW[key]&&S.colW[key].length===ths.length?S.colW[key].slice():ths.map(x=>Math.round(x.getBoundingClientRect().width));
+    t.style.tableLayout='fixed';t.style.minWidth='0';ths.forEach((x,j)=>{x.style.width=cur[j]+'px'});t.style.width=cur.reduce((a,b)=>a+b,0)+'px';t.querySelectorAll('td').forEach(td=>{td.style.minWidth='0';td.style.overflow='hidden'});
+    const x0=ev.clientX,w0=cur[i];g.setPointerCapture(ev.pointerId);document.body.classList.add('resizing');
+    const mv=e2=>{cur[i]=Math.max(30,Math.round(w0+e2.clientX-x0));th.style.width=cur[i]+'px';t.style.width=cur.reduce((a,b)=>a+b,0)+'px'};
+    const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);document.body.classList.remove('resizing');S.colW[key]=cur;save()};
+    g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up)});
+  });
+ });
+}
+
+if(/^#signdept=/.test(location.hash)){tab='sign';ui.sdept=decodeURIComponent(location.hash.slice(10))}
 
 document.addEventListener('change',e=>{
  const t=e.target;
