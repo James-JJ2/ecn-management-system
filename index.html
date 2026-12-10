@@ -36,6 +36,14 @@ button.theme{display:inline-flex;gap:8px;align-items:center;border-radius:99px;p
 nav{display:flex;flex-wrap:wrap;gap:0;border-bottom:2px solid var(--ink);padding:0 max(4vw,14px);margin-top:14px}
 nav button{border:0;border-radius:0;background:none;padding:10px 16px;font-weight:700;color:var(--mut);border-bottom:4px solid transparent;margin-bottom:-2px}
 nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+header{border-top-width:6px;padding-top:10px;align-items:center}
+header>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+header h1{font-size:clamp(22px,2.4vw,30px)}header p{margin:0;font-size:13px}
+nav{gap:6px;border-bottom:2px solid var(--ink);padding-top:2px;padding-bottom:8px;margin-top:8px}
+nav button{border:0;border-radius:6px;margin:0;padding:7px 14px;min-height:34px;font-size:14px;background:var(--soft);color:var(--ink);border-bottom:0}
+nav button:hover{background:var(--line)}
+nav button[aria-selected=true]{background:var(--red);color:#fff}
+nav button[data-tab=admin]{background:var(--ink);color:var(--bg)}nav button[data-tab=admin][aria-selected=true]{background:var(--red);color:#fff}
 </style>
 <header>
   <div><h1>設計變更管理系統</h1><p>依設計變更管制程序（0703）與設計管制程序（0702）建立 ｜ 關卡時限、負責單位皆可調整</p></div>
