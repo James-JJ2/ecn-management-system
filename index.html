@@ -83,6 +83,7 @@ tr.newrow td{background:var(--new)}tr.keyrow td{background:var(--redbg)}
 dialog{border:2px solid var(--ink);border-radius:6px;max-width:min(680px,94vw);background:var(--bg);color:var(--ink)}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:4px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}.toast.on{opacity:1}
 @media(max-width:600px){table{font-size:13px}}
+.combo{position:relative;display:flex}.combo input{padding-right:34px}.combo .cpick{position:absolute;right:1px;top:1px;bottom:1px;width:32px;min-height:0;padding:0;border:0;border-left:1px solid var(--line);border-radius:0 4px 4px 0;background:var(--soft);cursor:pointer;color:transparent;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-size:5px 5px,5px 5px;background-position:12px 50%,17px 50%;background-repeat:no-repeat}.combo .cpick option{color:var(--ink);background:var(--bg)}
 .pgnav{margin-left:auto;display:flex;gap:6px}nav .pgnav button.pg{background:var(--bg);border:1px solid var(--ink);color:var(--ink)}nav .pgnav button.pg:hover{background:var(--ink);color:var(--bg)}
 .exlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin:6px 0 10px}
 .exbtn{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;border:1px solid var(--line);border-radius:6px;padding:9px 12px;font-weight:400;background:var(--bg)}
@@ -299,7 +300,7 @@ function viewGates(){
  <td style="min-width:70px"><input data-path="gates.${i}.id" data-type="gid" value="${esc(g.id)}"></td>
  <td style="min-width:120px"><select data-path="gates.${i}.cat">${['現行','現行補時限','新增'].map(o=>`<option ${g.cat===o?'selected':''}>${o}</option>`).join('')}</select></td>
  <td style="min-width:230px"><input data-path="gates.${i}.name" value="${esc(g.name)}"></td>
- <td style="min-width:140px"><input list="deptlist" data-path="gates.${i}.owner" value="${esc(g.owner)}"></td>
+ <td style="min-width:160px">${combo(`gates.${i}.owner`,g.owner,['各會簽單位'])}</td>
  <td style="min-width:80px"><input type="number" min="0" step="0.5" data-path="gates.${i}.urgentH" data-type="num" value="${g.urgentH??''}"></td>
  <td style="min-width:80px"><input type="number" min="0" step="0.5" data-path="gates.${i}.normalD" data-type="num" value="${g.normalD??''}"></td>
  <td style="min-width:150px"><input data-path="gates.${i}.esc" value="${esc(g.esc)}"></td>
@@ -326,7 +327,7 @@ function viewIssues(){
  return `<div class="kpis"><div class="kpi red"><b>${c('高')}</b><span>高優先</span></div><div class="kpi"><b>${c('中')}</b><span>中優先</span></div><div class="kpi"><b>${c('低')}</b><span>低優先</span></div><div class="kpi"><b>${d}/${S.issues.length}</b><span>已完成改善</span></div></div>
  <div class="sec"><h2>問題與改善建議</h2><button data-act="addissue">＋ 新增問題</button></div>
  <div class="scroll"><table><thead><tr><th>#</th><th>問題點</th><th>條文依據</th><th>現況</th><th>建議做法</th><th>負責單位</th><th>關卡</th><th>優先</th><th>處理狀態</th><th>預計完成</th><th>備註</th><th></th></tr></thead><tbody>
- ${S.issues.map((x,i)=>{const t=(f,w)=>`<td style="min-width:${w}px"><textarea rows="2" data-path="issues.${i}.${f}">${esc(x[f])}</textarea></td>`;return `<tr class="${x.pri==='高'&&x.status!=='已完成'?'keyrow':''}"><td class="n">${i+1}</td>${t('problem',170)}<td style="min-width:110px"><input data-path="issues.${i}.clause" value="${esc(x.clause)}"></td>${t('now',200)}${t('fix',260)}<td style="min-width:110px"><input data-path="issues.${i}.owner" value="${esc(x.owner)}"></td><td style="min-width:70px"><input data-path="issues.${i}.gate" value="${esc(x.gate)}"></td>
+ ${S.issues.map((x,i)=>{const t=(f,w)=>`<td style="min-width:${w}px"><textarea rows="2" data-path="issues.${i}.${f}">${esc(x[f])}</textarea></td>`;return `<tr class="${x.pri==='高'&&x.status!=='已完成'?'keyrow':''}"><td class="n">${i+1}</td>${t('problem',170)}<td style="min-width:110px"><input data-path="issues.${i}.clause" value="${esc(x.clause)}"></td>${t('now',200)}${t('fix',260)}<td style="min-width:140px">${combo(`issues.${i}.owner`,x.owner,['IT','各部門主管'])}</td><td style="min-width:70px"><input data-path="issues.${i}.gate" value="${esc(x.gate)}"></td>
  <td style="min-width:70px"><select data-path="issues.${i}.pri">${['高','中','低'].map(o=>`<option ${x.pri===o?'selected':''}>${o}</option>`).join('')}</select></td>
  <td style="min-width:100px"><select data-path="issues.${i}.status">${['未處理','進行中','已完成','暫緩'].map(o=>`<option ${x.status===o?'selected':''}>${o}</option>`).join('')}</select></td>
  <td style="min-width:140px"><input type="date" data-path="issues.${i}.due" value="${esc(x.due)}"></td>${t('note',150)}<td><button class="sm dang" data-act="del" data-k="issues" data-i="${i}">刪除</button></td></tr>`}).join('')}
@@ -805,6 +806,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(a==='doexport'){const k=b.dataset.k;if(k==='report'){printReport();return stop()}const [n,tx]=buildExport(k);dlFile(n,tx,k==='json'?'application/json':'text/csv');return stop()}
  if(a==='doimport'){const r=importCases(document.getElementById('ioIn').value||'');if(r.err)toast(r.err);else{render();toast(`匯入完成：新增 ${r.add} 件，更新 ${r.upd} 件`);document.getElementById('dlg')?.close?.()}return stop()}
 },true);
+
+/* ===== 下拉＋自行輸入 ===== */
+function combo(path,val,extra){const opts=[...new Set([...S.depts,...(extra||[]),...S.gates.map(g=>g.owner)].filter(Boolean))];
+ return `<div class="combo"><input data-path="${path}" value="${esc(val||'')}" placeholder="選擇或輸入"><select class="cpick" data-cpath="${path}" aria-label="從清單選擇" tabindex="-1"><option value="">▾</option>${opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select></div>`}
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.cpath===undefined)return;e.stopImmediatePropagation();if(!t.value)return;setPath(t.dataset.cpath,t.value);save();render();toast('已更新')},true);
 
 if(/^#signdept=/.test(location.hash)){tab='sign';ui.sdept=decodeURIComponent(location.hash.slice(10))}
 
