@@ -204,6 +204,14 @@ table.kv th{position:static;width:110px}table.kv td{padding:7px 8px}
 .btnlink{display:inline-flex;align-items:center;border:1px solid var(--ink);border-radius:4px;padding:7px 14px;min-height:38px;font-weight:600;color:var(--ink);text-decoration:none}
 dialog textarea{font-size:13px;font-family:ui-monospace,Consolas,monospace}
 
+.xadd{display:inline-block;margin:0 0 0 10px;vertical-align:middle;font-size:12px;padding:3px 8px;min-height:0;background:color-mix(in srgb,var(--dbg,var(--soft)) 60%,var(--bg));border:1px dashed var(--ink);font-weight:700}
+.xd .xadd{display:block;margin:8px auto 0;writing-mode:horizontal-tb}
+td.xsubs{padding:4px 8px 6px;background:color-mix(in srgb,var(--dbg) 45%,var(--bg))}
+.xsub{border-left:4px solid color-mix(in srgb,var(--dbg) 40%,var(--ink));margin:4px 0 4px 14px;padding:4px 8px;background:color-mix(in srgb,var(--dbg) 25%,var(--bg));border-radius:0 6px 6px 0}
+.xsubh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-bottom:4px}
+.xsubtag{font-weight:800;font-size:13px}
+.xsub .xresp2{margin:0}
+.xdel{font-size:12px;padding:2px 8px;min-height:0;margin-left:auto}
 </style>
 <main class="band" id="main" style="padding-top:20px"></main>
 <p class="band hint" style="padding-top:0">資料存在這台電腦的瀏覽器裡。換電腦或給同事用，請到「設定與備份」匯出 JSON 再匯入。範例案件 A-100-001-01 的時間為假設，請改成實際紀錄。</p>
@@ -489,9 +497,9 @@ const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/
 const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
 function caseHead(c){return{id:c.id,ecr:c.ecr,ecn:c.ecn||'',oldPn:c.oldPn,newPn:c.newPn,urgent:c.urgent,name:c.name||'',verB:c.verB||'',verA:c.verA||'',items:c.items||[],reason:c.reason||'',content:c.content||'',desc:c.desc||''}}
 function signLink(c,st,d){const r=srec(c,st,d);return S.signCfg.url.split('#')[0]+'#sign='+b64e({c:caseHead(c),st,d,r:{start:r.start,nh:r.nh,uh:r.uh},cfg:{ws:S.signCfg.ws,we:S.signCfg.we,bs:S.signCfg.bs,be:S.signCfg.be,hol:S.holidays},to:S.signCfg.reply})}
-function remindText(c,st,d){
- const r=srec(c,st,d),e=sEval(c,r);
- return `【設變${r.rem.length>1?'催簽':'會簽通知'}】${c.urgent?'急件':'一般件'}\n案件號碼：${c.ecr||'（未填）'}${c.ecn?' ／ ECN：'+c.ecn:''}\n料號：${c.oldPn||''} → ${c.newPn||''}\n會簽部門：${d}（${st} 審議）\n起始時間：${fmt(r.start)}\n應完成時間：${fmt(toLocal(e.due))}（${c.urgent?'急件':'一般件'} ${e.h} 工作小時）\n目前狀態：${e.status}\n請點下面連結填寫並回覆簽核：\n${signLink(c,st,d)}`;
+function remindText(c,st,d,sub){
+ const r=sub||srec(c,st,d),e=sEval(c,r);
+ return `【設變${r.rem.length>1?'催簽':'會簽通知'}】${c.urgent?'急件':'一般件'}\n案件號碼：${c.ecr||'（未填）'}${c.ecn?' ／ ECN：'+c.ecn:''}\n料號：${c.oldPn||''} → ${c.newPn||''}\n會簽部門：${d}${sub?'／子簽核：'+(sub.name||'（未命名）')+(sub.signer?'（'+sub.signer+'）':''):''}（${st} 審議）\n起始時間：${fmt(r.start)}\n應完成時間：${fmt(toLocal(e.due))}（${c.urgent?'急件':'一般件'} ${e.h} 工作小時）\n目前狀態：${e.status}\n請點下面連結填寫並回覆簽核：\n${signLink(c,st,d)}`;
 }
 function hrsInput(path,v,lbl){return `<input type="number" min="0" step="0.5" list="hrsList" data-path="${path}" data-type="num" value="${v??''}" aria-label="${lbl}" style="width:110px">`}
 function fieldHTML(st,d,r,P,ro){
@@ -540,7 +548,7 @@ function viewSign(){
  }else{
   const r=srec(c,st,d),P=`cases.${i}.sign.${st}.${d}`;
   body=`<div class="sec"><h2>${esc(d)}・${esc(st)} 審議</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-act="copylink" data-p="${P}">🔗 複製此部門的會簽連結</button></div></div>
-  ${fieldHTML(st,d,r,P,false)}${respHTML(c,r,P,'in')}`;
+  ${fieldHTML(st,d,r,P,false)}${respHTML(c,r,P,'in')}<div class="resp"><h3>子簽核項目 <button class="sm xadd" data-act="addsub" data-p="${P}">＋新增子簽核</button></h3>${(r.subs||[]).length?subsHTML(c,r,P):'<p class="hint">還沒有子簽核項目，按「＋新增子簽核」由本部門自行增加。</p>'}</div>`;
  }
  return `<div class="casebar"><span class="stg big">${['ECR','ECN'].map(x=>`<button class="stgb" data-act="setstage" data-st="${x}" aria-pressed="${st===x}">${x}<small>${x==='ECR'?'申請單':'通知單'}</small></button>`).join('')}</span><label style="flex:0 0 auto;color:var(--mut);font-size:13px">案件</label><select data-ui-case style="flex:1 1 260px;width:auto">${S.cases.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc((x.ecr||'（未填單號）')+'｜'+(x.oldPn||'')+(x.urgent?'｜急件':''))}</option>`).join('')}</select></div>
  <details class="headbox" ${ui.headOpen?'open':''}><summary>${esc(st==='ECR'?'工程變更申請單（ECR）':'工程變更通知單（ECN）')}表頭：${esc(c.ecr||'（未填單號）')}｜${esc(c.oldPn||'')} → ${esc(c.newPn||'')}｜${c.urgent?'急件':'一般件'}（點開編輯）</summary>${headHTML(c,i,false)}</details>
@@ -582,6 +590,13 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;if(!a)return;
  const recOf=P=>{const k=P.split('.');return{c:S.cases[+k[1]],st:k[3],d:k[4],r:getPath(P)||srec(S.cases[+k[1]],k[3],k[4])}};
  if(a==='sdept'){ui.sdept=b.dataset.d;tab='sign';history.replaceState(null,'','#sign');render();e.stopImmediatePropagation();return}
+ if(a==='addsub'){const {c,st,d}=recOf(b.dataset.p);const r=srec(c,st,d);(r.subs=r.subs||[]).push({name:'',signer:'',start:'',nh:r.nh,uh:r.uh,end:'',note:'',rem:[]});save();render();toast(d+' 已新增子簽核');e.stopImmediatePropagation();return}
+ if(a==='delsub'){const {c,st,d}=recOf(b.dataset.p);const r=srec(c,st,d),k=+b.dataset.k,s=(r.subs||[])[k];if(s&&confirm(`刪除 ${d} 的子簽核「${s.name||'未命名'}」？`)){r.subs.splice(k,1);save();render();toast('已刪除子簽核')}e.stopImmediatePropagation();return}
+ if(a==='remind'&&b.dataset.p.includes('.subs.')){const P=b.dataset.p,k=P.split('.');const c=S.cases[+k[1]],st=k[3],d=k[4],s=getPath(P);
+  if(!s.start)s.start=nowLocal();(s.rem=s.rem||[]).push(nowLocal());save();render();
+  const txt=remindText(c,st,d,s),mail=S.signCfg.d[d]&&S.signCfg.d[d].mail;
+  showDlg(`${s.rem.length>1?'催簽':'會簽通知'}：${d}／${s.name||'子簽核'}`,txt,'mailto:'+encodeURIComponent(mail||'')+'?subject='+encodeURIComponent(`【設變${s.rem.length>1?'催簽':'會簽'}】${c.ecr||''} ${c.oldPn||''} ${d}／${s.name||'子簽核'}`)+'&body='+encodeURIComponent(txt));
+  e.stopImmediatePropagation();return}
  if(a==='remind'||a==='copylink'){const {c,st,d}=recOf(b.dataset.p);const r=srec(c,st,d);
   if(a==='copylink'){showDlg(d+' 會簽連結',signLink(c,st,d));e.stopImmediatePropagation();return}
   if(!r.start)r.start=nowLocal();r.rem.push(nowLocal());save();render();
@@ -616,7 +631,7 @@ function workHours(a,b){
  for(let k=0;k<3000&&t<=b;k++){if(isWork(t)){sg.forEach(([s,e])=>{const s0=new Date(t.getFullYear(),t.getMonth(),t.getDate(),0,s),e0=new Date(t.getFullYear(),t.getMonth(),t.getDate(),0,e);const x=Math.max(s0,a),y=Math.min(e0,b);if(y>x)min+=(y-x)/6e4})}t=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1)}
  return Math.round(min/6)/10;
 }
-function signRows(){const out=[];S.cases.forEach(c=>Object.entries(c.sign||{}).forEach(([st,o])=>Object.entries(o||{}).forEach(([d,r])=>{if(!r||!r.start)return;const e=sEval(c,r);out.push({c,st,d,r,e,used:workHours(new Date(r.start),r.end?new Date(r.end):new Date()),plan:+(c.urgent?r.uh:r.nh)||0})})));return out}
+function signRows(){const out=[];S.cases.forEach(c=>Object.entries(c.sign||{}).forEach(([st,o])=>Object.entries(o||{}).forEach(([d,r])=>{if(!r||!r.start)return;const e=sEval(c,r);out.push({c,st,d,r,e,used:workHours(new Date(r.start),r.end?new Date(r.end):new Date()),plan:+(c.urgent?r.uh:r.nh)||0})})));S.cases.forEach(c=>Object.entries(c.sign||{}).forEach(([st,o])=>Object.entries(o||{}).forEach(([d,r])=>(r&&r.subs||[]).forEach(s=>{if(!s.start)return;out.push({c,st,d,r:s,sub:s.name||'子簽核',e:sEval(c,s),used:workHours(new Date(s.start),s.end?new Date(s.end):new Date()),plan:+(c.urgent?s.uh:s.nh)||0})}))));return out}
 function hbar(items,series,unit,max){
  if(!items.length)return '<div class="empty">還沒有資料。開始部門會簽或填寫關卡時間後就會出現，也可以按下方「產生示範資料」先看效果。</div>';
  const ns=series.length,bh=16,gap=2,rowH=ns*bh+(ns-1)*gap,rowGap=14,L=96,W=760,R=70,plotW=W-L-R;
@@ -841,7 +856,7 @@ function buildExport(k){
   cs.forEach(c=>gs.forEach(g=>{if(f.dept&&g.owner!==f.dept)return;const r=(c.g||{})[g.id]||{},e=ev(c,g);if(e.status.startsWith('逾期'))rows.push(['關卡',c.ecr,c.oldPn,c.urgent?'急件':'一般件',g.id+' '+g.name,g.owner,fmt(r.start),e.lim+' '+e.unit,fmt(r.end),e.used+' '+e.unit,e.status])}));
   exSignRows().forEach(x=>{if(x.e.status.startsWith('逾期'))rows.push(['部門會簽 '+x.st,x.c.ecr,x.c.oldPn,x.c.urgent?'急件':'一般件',x.d,x.d,fmt(x.r.start),fmt(toLocal(x.e.due)),fmt(x.r.end),x.used+' 小時',x.e.status])});
   return['設變逾期清單_'+d+'.csv',toCSV(rows)]}
- if(k==='sign')return['部門會簽明細_'+d+'.csv',toCSV([['單號','舊料號','新料號','類別','階段','部門','起始時間','預計時數','應完成時間','實際完成','狀態','耗用(工作小時)','是否同意','簽核人','催簽次數','審議欄位','備註']].concat(exSignRows().map(x=>[x.c.ecr,x.c.oldPn,x.c.newPn,x.c.urgent?'急件':'一般件',x.st,x.d,fmt(x.r.start),x.plan,fmt(toLocal(x.e.due)),fmt(x.r.end),x.e.status,x.used,x.r.agree||'',x.r.signer||'',(x.r.rem||[]).length,Object.entries(x.r.f||{}).map(([a,b])=>a+':'+(Array.isArray(b)?b.join('/'):typeof b==='object'?(b.q||'')+' '+(b.o||''):b)).join('；'),x.r.note||''])))];
+ if(k==='sign')return['部門會簽明細_'+d+'.csv',toCSV([['單號','舊料號','新料號','類別','階段','部門','起始時間','預計時數','應完成時間','實際完成','狀態','耗用(工作小時)','是否同意','簽核人','催簽次數','審議欄位','備註']].concat(exSignRows().map(x=>[x.c.ecr,x.c.oldPn,x.c.newPn,x.c.urgent?'急件':'一般件',x.st,x.sub?x.d+'／'+x.sub:x.d,fmt(x.r.start),x.plan,fmt(toLocal(x.e.due)),fmt(x.r.end),x.e.status,x.used,x.r.agree||'',x.r.signer||'',(x.r.rem||[]).length,Object.entries(x.r.f||{}).map(([a,b])=>a+':'+(Array.isArray(b)?b.join('/'):typeof b==='object'?(b.q||'')+' '+(b.o||''):b)).join('；'),x.r.note||''])))];
  if(k==='perf'){const R=exSignRows();return['各部門績效彙總_'+d+'.csv',toCSV([['部門','會簽件數','已完成','準時完成','準時率','逾期未完成','逾期完成','平均耗時(工作小時)','平均預計時數','催簽次數']].concat(SIGN_DEPTS.map(dp=>{const rs=R.filter(x=>x.d===dp),dn=rs.filter(x=>x.r.end),ok=dn.filter(x=>x.e.status==='準時完成').length;const av=a=>rs.length?Math.round(a/rs.length*10)/10:'';return[dp,rs.length,dn.length,ok,dn.length?Math.round(ok/dn.length*100)+'%':'',rs.filter(x=>x.e.status==='逾期未完成').length,rs.filter(x=>x.e.status==='逾期完成').length,av(rs.reduce((a,x)=>a+x.used,0)),av(rs.reduce((a,x)=>a+x.plan,0)),rs.reduce((a,x)=>a+Math.max(0,(x.r.rem||[]).length-1),0)]}).filter(r=>r[1])))]}
  if(k==='json')return['設計變更管理系統_備份_'+d+'.json',JSON.stringify(S,null,1)];
 }
@@ -897,6 +912,9 @@ function xResp(c,r,P){
  <span class="cr"><b>完成</b><input type="datetime-local" data-path="${P}.end" value="${esc(r.end)}"><button class="sm" data-act="now" data-path="${P}.end">現在</button>${badge(e.status)}</span>
  <span class="cr"><button class="sm pri" data-act="remind" data-p="${P}">🔔 催簽${r.rem.length?' ('+r.rem.length+')':''}</button></span></div>`;
 }
+function subsHTML(c,r,P){
+ return (r.subs||[]).map((s,k)=>{const Q=P+'.subs.'+k;return `<div class="xsub"><div class="xsubh"><span class="xsubtag">↳ 子簽核 ${k+1}</span><span class="xf"><span class="xlab">項目：</span><input class="xin" data-path="${Q}.name" value="${esc(s.name||'')}" placeholder="例：模具確認" style="width:170px"></span><span class="xf"><span class="xlab">簽核人：</span><input class="xin" data-path="${Q}.signer" value="${esc(s.signer||'')}" style="width:110px"></span><span class="xf grow"><span class="xlab">備註：</span><textarea class="ag" rows="1" data-path="${Q}.note">${esc(s.note||'')}</textarea></span><button class="sm xdel" data-act="delsub" data-p="${P}" data-k="${k}" title="刪除這個子簽核">✕ 刪除</button></div>${xResp(c,s,Q)}</div>`}).join('');
+}
 function xFieldInline([k,l,t,o],r,P){
  const p=P+'.f.'+k,v=(r.f||{})[k];
  const box=(name,val,checked,path,type)=>`<label class="xo"><input type="${type||'radio'}" ${name?`name="${esc(name)}"`:''} data-path="${path}" ${type==='checkbox'?'data-type="multi"':''} value="${esc(val)}" ${checked?'checked':''}>${esc(val)}</label>`;
@@ -917,8 +935,9 @@ function xDept(c,i,st,d,ecr){
  if(fs.length)rows.push(`<td colspan="${cols}" class="xl2">${fs.map(f=>xFieldInline(f,r,P)).join('')}</td>`);
  rows.push(`<td colspan="${cols}" class="xl2"><span class="xf"><span class="xlab">簽核人：</span><input class="xin" data-path="${P}.signer" value="${esc(r.signer)}" style="width:120px"></span>${ecr?'':`<span class="xf"><span class="xlab">是否同意：</span>${agree}</span>`}<span class="xf grow"><span class="xlab">備註：</span><textarea class="ag" rows="1" data-path="${P}.note">${esc(r.note)}</textarea></span></td>`);
  rows.push(`<td colspan="${cols}" class="xr2">${xResp(c,r,P)}</td>`);
+ if((r.subs||[]).length)rows.push(`<td colspan="${cols}" class="xsubs">${subsHTML(c,r,P)}</td>`);
  const n=rows.length;
- return rows.map((x,j)=>j===0?`<tr class="xdtop" data-dp style="--dbg:var(--dc${dk})"><th class="xd" rowspan="${n}">${esc(d)}${d==='生管'?'<small>（建議新增）</small>':''}</th>${x}${ecr?`<td class="xag" rowspan="${n}">${agree}</td>`:''}</tr>`:tr+x+'</tr>').join('');
+ return rows.map((x,j)=>j===0?`<tr class="xdtop" data-dp style="--dbg:var(--dc${dk})"><th class="xd" rowspan="${n}">${esc(d)}${d==='生管'?'<small>（建議新增）</small>':''}<button class="sm xadd" data-act="addsub" data-p="${P}" title="新增${esc(d)}的子簽核項目">＋子簽核</button></th>${x}${ecr?`<td class="xag" rowspan="${n}">${agree}</td>`:''}</tr>`:tr+x+'</tr>').join('');
 }
 function autoGrow(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
 document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('ag'))autoGrow(e.target)});
