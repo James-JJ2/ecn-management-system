@@ -44,6 +44,22 @@ nav button{border:0;border-radius:6px;margin:0;padding:7px 14px;min-height:34px;
 nav button:hover{background:var(--line)}
 nav button[aria-selected=true]{background:var(--red);color:#fff}
 nav button[data-tab=admin]{background:var(--ink);color:var(--bg)}nav button[data-tab=admin][aria-selected=true]{background:var(--red);color:#fff}
+nav{gap:0 2px}
+nav button[role=tab]{--tc:#c8102e;--tb:#fde3e6;border-radius:0;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);padding:7px 24px;margin:0 -5px 0 0;background:light-dark(var(--tb),color-mix(in srgb,var(--tc) 28%,#111));color:light-dark(color-mix(in srgb,var(--tc) 75%,#000),color-mix(in srgb,var(--tc) 35%,#fff));transition:filter .15s,transform .15s}
+nav button[role=tab]:first-child{clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);padding-left:16px}
+nav button[role=tab]:hover{filter:brightness(.94) saturate(1.3);background:light-dark(var(--tb),color-mix(in srgb,var(--tc) 40%,#111))}
+nav button[role=tab][aria-selected=true]{background:var(--tc);color:#fff;transform:translateY(-2px);box-shadow:none}
+nav button[data-tab=dash]{--tc:#d6213a;--tb:#fbd9dd}
+nav button[data-tab=cases]{--tc:#e0701a;--tb:#fde4cf}
+nav button[data-tab=ecr]{--tc:#c79a00;--tb:#fbefc2}
+nav button[data-tab=ecn]{--tc:#4f9a1f;--tb:#dff0cf}
+nav button[data-tab=gates]{--tc:#109477;--tb:#cdeee5}
+nav button[data-tab=matrix]{--tc:#1488b8;--tb:#d1ebf6}
+nav button[data-tab=sign]{--tc:#2f5fd0;--tb:#d9e3fa}
+nav button[data-tab=issues]{--tc:#7445c9;--tb:#e6dcf7}
+nav button[data-tab=setup]{--tc:#c23d93;--tb:#f8d8ea}
+nav button[data-tab=admin],nav button[data-tab=admin][aria-selected=false]{--tc:#3a3f47;--tb:#dde0e4}
+nav button[data-tab=admin][aria-selected=true]{background:var(--tc);color:#fff}
 </style>
 <header>
   <div><h1>設計變更管理系統</h1><p>依設計變更管制程序（0703）與設計管制程序（0702）建立 ｜ 關卡時限、負責單位皆可調整</p></div>
