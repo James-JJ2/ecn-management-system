@@ -83,6 +83,14 @@ tr.newrow td{background:var(--new)}tr.keyrow td{background:var(--redbg)}
 dialog{border:2px solid var(--ink);border-radius:6px;max-width:min(680px,94vw);background:var(--bg);color:var(--ink)}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:4px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}.toast.on{opacity:1}
 @media(max-width:600px){table{font-size:13px}}
+.xform tr.sx-info>td{background:var(--sx1)}.xform tr.sx-info>td.xlb{background:color-mix(in srgb,var(--sx1) 70%,var(--line))}
+.xform tr.sx-item>td{background:var(--sx2)}.xform tr.sx-item>td.xsec{background:color-mix(in srgb,var(--sx2) 70%,var(--line))}
+.xform tr.sx-text>td{background:var(--sx3)}
+.xform tr.sx-rev>td{background:var(--sxr);color:var(--bg)}
+.xform tr.sx-sign>td{background:var(--sx4)}.xform tr.xsg.sx-sign>td{background:color-mix(in srgb,var(--sx4) 70%,var(--line))}
+.xform .xh2 td{background:var(--sx1)}
+.xform tr[data-dp]>th.xd{background:color-mix(in srgb,var(--dbg) 75%,var(--ink) 8%)}
+.xresp2{background:color-mix(in srgb,var(--bg) 82%,transparent)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 15%,transparent)}
 .xform td,.xform th{padding:3px 6px}
 .xl2{line-height:1.3}.xf{display:inline-flex;align-items:center;gap:2px;margin:2px 14px 2px 0;vertical-align:middle;flex-wrap:wrap}.xf.grow{display:flex;margin-right:0;flex-wrap:nowrap}
 .xl2:has(.grow){display:table-cell}.xl2 .xf.grow{display:inline-flex;width:min(100%,640px)}.xf.grow textarea{flex:1;min-height:28px;padding:3px 6px;resize:none;overflow:hidden;line-height:1.4;font-size:14px}
@@ -93,7 +101,7 @@ dialog{border:2px solid var(--ink);border-radius:6px;max-width:min(680px,94vw);b
 @media print{#printArea .xresp2{font-size:10px}}
 
 .chip[style]{background:var(--cb)}.chip[style][aria-pressed=true]{background:var(--ink);color:var(--bg)}.stg{display:inline-flex;margin-right:10px;border:2px solid var(--ink);border-radius:8px;overflow:hidden}.stgb{border:0;border-radius:0;min-height:34px;padding:4px 14px;font-weight:800;background:var(--bg)}.stgb small{font-weight:600;margin-left:4px;font-size:12px}.stgb[aria-pressed=true]{background:var(--red);color:#fff}.stg.big .stgb{min-height:42px;padding:6px 20px;font-size:17px}.stgb+.stgb{border-left:2px solid var(--ink)}
-:root{--dc0:light-dark(#e8f1fd,#13233a);--dc1:light-dark(#fdeee4,#3a2216);--dc2:light-dark(#e2f6f0,#0f2e27);--dc3:light-dark(#fdf5dc,#33290d);--dc4:light-dark(#fce8f0,#3a1726);--dc5:light-dark(#e5f4e6,#13301a);--dc6:light-dark(#efeafb,#251d3d);--dc7:light-dark(#eef0f2,#24272b);--dc8:light-dark(#e3f3f7,#0f2a31)}
+:root{--dc0:light-dark(#d6e6fb,#173050);--dc1:light-dark(#fbdfcc,#4a2a18);--dc2:light-dark(#cbeee2,#123b31);--dc3:light-dark(#f8e9b8,#40330e);--dc4:light-dark(#f8d3e1,#4a1b30);--dc5:light-dark(#d0ebd2,#173d20);--dc6:light-dark(#e0d6f7,#2e2450);--dc7:light-dark(#e1e5ea,#2c3036);--dc8:light-dark(#cce8f0,#12343d);--sx1:light-dark(#eef3f8,#1b2128);--sx2:light-dark(#e6f6f7,#132a2c);--sx3:light-dark(#fff8ec,#2b2416);--sx4:light-dark(#f1ecfa,#231e33);--sxr:light-dark(#2b2b2b,#d8d8d8)}
 .xwrap{max-width:1300px;overflow-x:auto}
 .xform{border-collapse:collapse;width:100%;min-width:1000px;border:2px solid var(--ink);font-size:14.5px;table-layout:fixed}
 .xform td,.xform th{border:1px solid var(--ink);padding:6px 8px;vertical-align:middle}
@@ -909,23 +917,23 @@ function viewForm(st){
  const head=`<tr class="xh1"><td colspan="2"><div class="xlogo"><div class="lg">${esc(COMPANY.slice(0,2))}</div><div><div>${esc(COMPANY)}</div><small>${esc(COMPANY_EN)}</small></div></div></td><td colspan="4" class="xco">${esc(COMPANY)}</td><td colspan="2" class="xurg">${urg}</td></tr>
  <tr class="xh2"><td colspan="6" class="xtitle">${ecr?'工程變更申請單(ECR)':'工程變更通知單(ECN)'}</td><td colspan="2" class="xno">${esc(FORMPFX+D.no)}</td></tr>`;
  const body=ecr?`
- <tr>${L('申請日期')}${V(I('created','date'))}${L('申請單位')}${V(I('applyDept'))}${L('申請人')}${V(I('applicant'))}${L('申請單編號：<br>PLM ECR NO.')}${V(I('ecr'))}</tr>
- <tr>${L('品　名：')}${V(I('name'))}${L('料　號：')}${V(I('oldPn'),3)}${L('變更前版本：')}${V(I('verB'))}</tr>
- <tr>${L('變更需求日：')}${V(I('needDate','date'))}${L('原圖生效日：')}${V(I('origDate','date'),3)}${L('變更後料號：')}${V(I('newPn'))}</tr>
- <tr><td colspan="8" class="xsec">變更項目：（可複選）</td></tr><tr>${items}<td colspan="2"></td></tr>
- <tr><td colspan="8" class="xbig"><div class="xlab">申請變更原因：（申請單位需檢附證明文件）</div><textarea rows="3" data-path="${P('reason')}">${esc(c.reason||'')}</textarea></td></tr>
- <tr><td colspan="8" class="xbig"><div class="xlab">申請變更內容：</div><textarea rows="3" data-path="${P('content')}">${esc(c.content||'')}</textarea></td></tr>
- <tr><td colspan="7" class="xsec">審　議：</td><td class="xsec" style="text-align:center">是否同意變更</td></tr>`:`
- <tr>${L('通知日期')}${V(I('ecnDate','date'))}${L('通知單位')}${V(I('notifyDept'))}${L('負責工程師')}${V(I('engineer'))}${L('通知單編號：<br>PLM ECN NO.')}${V(I('ecn'))}</tr>
- <tr>${L('品　名：')}${V(I('name'))}${L('料　號：')}${V(I('oldPn'),3)}${L('變更前版本：')}${V(I('verB'))}</tr>
- <tr>${L('')}${V('')}${L('變更後料號：')}${V(I('newPn'),3)}${L('變更後版本：')}${V(I('verA'))}</tr>
- <tr><td colspan="8" class="xsec">變更項目：（可複選）</td></tr><tr>${items}<td colspan="2"></td></tr>
- <tr><td colspan="2" class="xlb" style="text-align:center">申請變更單位：</td>${V(I('applyDept'),2)}<td colspan="2" class="xlb" style="text-align:center">變更申請單編號：</td>${V(I('ecr'),2)}</tr>
- <tr><td colspan="8" class="xbig"><div class="xlab">變更來源／原因簡述：</div><textarea rows="3" data-path="${P('reason')}">${esc(c.reason||'')}</textarea></td></tr>
- <tr><td colspan="8" class="xbig"><div class="xlab">變更詳細內容：</div><textarea rows="3" data-path="${P('content')}">${esc(c.content||'')}</textarea></td></tr>
- <tr><td colspan="8" class="xsec">審　議：</td></tr>`;
- const depts=D.rows.map(d=>xDept(c,i,st,d,ecr)).join('')+(D.other.length?`<tr><td colspan="8" class="xsec">其他審議：</td></tr>`+D.other.map(d=>xDept(c,i,st,d,ecr)).join(''):'');
- const sign=`<tr class="xsg">${D.sign.map(d=>`<td>${d==='總經理'?'總經理核准':esc(d)}</td>`).join('')}</tr><tr class="xsn">${D.sign.map(d=>{const r=srec(c,st,d);return `<td><div class="sname">${esc(r.signer)||'&nbsp;'}</div><div class="sstat">${r.agree?esc(r.agree):''}${r.end?' '+esc(fmt(r.end).slice(5)):''}</div></td>`}).join('')}</tr>`;
+ <tr class="sx-info">${L('申請日期')}${V(I('created','date'))}${L('申請單位')}${V(I('applyDept'))}${L('申請人')}${V(I('applicant'))}${L('申請單編號：<br>PLM ECR NO.')}${V(I('ecr'))}</tr>
+ <tr class="sx-info">${L('品　名：')}${V(I('name'))}${L('料　號：')}${V(I('oldPn'),3)}${L('變更前版本：')}${V(I('verB'))}</tr>
+ <tr class="sx-info">${L('變更需求日：')}${V(I('needDate','date'))}${L('原圖生效日：')}${V(I('origDate','date'),3)}${L('變更後料號：')}${V(I('newPn'))}</tr>
+ <tr class="sx-item"><td colspan="8" class="xsec">變更項目：（可複選）</td></tr><tr class="sx-item">${items}<td colspan="2"></td></tr>
+ <tr class="sx-text"><td colspan="8" class="xbig"><div class="xlab">申請變更原因：（申請單位需檢附證明文件）</div><textarea rows="3" data-path="${P('reason')}">${esc(c.reason||'')}</textarea></td></tr>
+ <tr class="sx-text"><td colspan="8" class="xbig"><div class="xlab">申請變更內容：</div><textarea rows="3" data-path="${P('content')}">${esc(c.content||'')}</textarea></td></tr>
+ <tr class="sx-rev"><td colspan="7" class="xsec">審　議：</td><td class="xsec" style="text-align:center">是否同意變更</td></tr>`:`
+ <tr class="sx-info">${L('通知日期')}${V(I('ecnDate','date'))}${L('通知單位')}${V(I('notifyDept'))}${L('負責工程師')}${V(I('engineer'))}${L('通知單編號：<br>PLM ECN NO.')}${V(I('ecn'))}</tr>
+ <tr class="sx-info">${L('品　名：')}${V(I('name'))}${L('料　號：')}${V(I('oldPn'),3)}${L('變更前版本：')}${V(I('verB'))}</tr>
+ <tr class="sx-info">${L('')}${V('')}${L('變更後料號：')}${V(I('newPn'),3)}${L('變更後版本：')}${V(I('verA'))}</tr>
+ <tr class="sx-item"><td colspan="8" class="xsec">變更項目：（可複選）</td></tr><tr class="sx-item">${items}<td colspan="2"></td></tr>
+ <tr class="sx-info"><td colspan="2" class="xlb" style="text-align:center">申請變更單位：</td>${V(I('applyDept'),2)}<td colspan="2" class="xlb" style="text-align:center">變更申請單編號：</td>${V(I('ecr'),2)}</tr>
+ <tr class="sx-text"><td colspan="8" class="xbig"><div class="xlab">變更來源／原因簡述：</div><textarea rows="3" data-path="${P('reason')}">${esc(c.reason||'')}</textarea></td></tr>
+ <tr class="sx-text"><td colspan="8" class="xbig"><div class="xlab">變更詳細內容：</div><textarea rows="3" data-path="${P('content')}">${esc(c.content||'')}</textarea></td></tr>
+ <tr class="sx-rev"><td colspan="8" class="xsec">審　議：</td></tr>`;
+ const depts=D.rows.map(d=>xDept(c,i,st,d,ecr)).join('')+(D.other.length?`<tr class="sx-rev"><td colspan="8" class="xsec">其他審議：</td></tr>`+D.other.map(d=>xDept(c,i,st,d,ecr)).join(''):'');
+ const sign=`<tr class="xsg sx-sign">${D.sign.map(d=>`<td>${d==='總經理'?'總經理核准':esc(d)}</td>`).join('')}</tr><tr class="xsn sx-sign">${D.sign.map(d=>{const r=srec(c,st,d);return `<td><div class="sname">${esc(r.signer)||'&nbsp;'}</div><div class="sstat">${r.agree?esc(r.agree):''}${r.end?' '+esc(fmt(r.end).slice(5)):''}</div></td>`}).join('')}</tr>`;
  return `<div class="casebar"><label style="flex:0 0 auto;color:var(--mut);font-size:13px">案件</label><select data-ui-case style="flex:1 1 260px;width:auto">${S.cases.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc((x.ecr||'（未填單號）')+'｜'+(x.oldPn||'')+(x.urgent?'｜急件':''))}</option>`).join('')}</select><button data-act="formprint" data-st="${st}">🖨 列印此單</button><button data-act="formremindall" data-st="${st}">🔔 通知所有尚未開始的部門</button></div>
  <div class="xwrap" id="fsheet"><table class="xform"><colgroup>${'<col>'.repeat(8)}</colgroup><tbody>${head}${body}${depts}${sign}</tbody></table>
  <p class="hint">每個部門區塊的最後一格（淡灰底）是回應欄位。簽核列會自動帶入各部門的簽核人、是否同意與完成時間。</p></div>
