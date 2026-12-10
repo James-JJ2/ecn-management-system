@@ -83,6 +83,31 @@ tr.newrow td{background:var(--new)}tr.keyrow td{background:var(--redbg)}
 dialog{border:2px solid var(--ink);border-radius:6px;max-width:min(680px,94vw);background:var(--bg);color:var(--ink)}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:4px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}.toast.on{opacity:1}
 @media(max-width:600px){table{font-size:13px}}
+.chip[style]{background:var(--cb)}.chip[style][aria-pressed=true]{background:var(--ink);color:var(--bg)}.stg{display:inline-flex;margin-right:10px;border:2px solid var(--ink);border-radius:8px;overflow:hidden}.stgb{border:0;border-radius:0;min-height:34px;padding:4px 14px;font-weight:800;background:var(--bg)}.stgb small{font-weight:600;margin-left:4px;font-size:12px}.stgb[aria-pressed=true]{background:var(--red);color:#fff}.stgb+.stgb{border-left:2px solid var(--ink)}
+:root{--dc0:light-dark(#e8f1fd,#13233a);--dc1:light-dark(#fdeee4,#3a2216);--dc2:light-dark(#e2f6f0,#0f2e27);--dc3:light-dark(#fdf5dc,#33290d);--dc4:light-dark(#fce8f0,#3a1726);--dc5:light-dark(#e5f4e6,#13301a);--dc6:light-dark(#efeafb,#251d3d);--dc7:light-dark(#eef0f2,#24272b);--dc8:light-dark(#e3f3f7,#0f2a31)}
+.xwrap{max-width:1300px;overflow-x:auto}
+.xform{border-collapse:collapse;width:100%;min-width:1000px;border:2px solid var(--ink);font-size:14.5px;table-layout:fixed}
+.xform td,.xform th{border:1px solid var(--ink);padding:6px 8px;vertical-align:middle}
+.xform th{position:static;background:none;color:var(--ink)}
+.xh1 td{height:88px;background:var(--soft)}.xlogo{display:flex;gap:10px;align-items:center;font-size:13px;line-height:1.3}.xlogo .lg{width:56px;height:56px;flex:none;background:#7cc242;color:#fff;display:grid;place-items:center;font-weight:800;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)}.xlogo small{color:#5aa02c}
+.xco{text-align:center;font-size:clamp(22px,2.6vw,32px);font-weight:800;letter-spacing:.12em}.xurg{text-align:center}.xo.big{font-size:20px;margin:0 10px}
+.xh2 td{height:64px}.xtitle{text-align:center;font-size:24px;font-weight:800;letter-spacing:.08em}.xno{text-align:center;font-size:13px}
+.xlb{background:var(--soft);font-weight:700;letter-spacing:.1em;white-space:normal}.xv .xin,.xv input{width:100%}
+.xsec{background:var(--soft);font-weight:800;letter-spacing:.15em}
+.xit{text-align:center}.xit div{letter-spacing:.1em;margin-bottom:6px}.xit input{width:22px;min-height:22px}
+.xbig .xlab{margin-bottom:4px}.xbig textarea{border:0;background:transparent;padding:2px}
+.xin{min-height:30px;padding:3px 6px;width:auto;max-width:220px;border-color:var(--line)}
+.xl{display:table-cell}.xl>*{vertical-align:middle}.xlab{font-weight:700;margin-right:8px}
+.xo{display:inline-flex;gap:5px;align-items:center;margin-right:16px;cursor:pointer}.xo input{width:18px;min-height:18px;margin:0}
+.xd{width:auto;text-align:center;font-size:18px;letter-spacing:.3em;font-weight:800}.xd small{display:block;font-size:11px;letter-spacing:0;font-weight:400;color:var(--mut)}
+.xag{text-align:center}.xag .xo{display:flex;justify-content:center;margin:6px 0}
+.xform tr[data-dp]>td,.xform tr[data-dp]>th{background:var(--dbg)}
+.xform tr.xdtop>th,.xform tr.xdtop>td{border-top:2px solid var(--ink)}
+.xr{padding:6px 8px 8px}.xresp{display:grid;grid-template-columns:minmax(190px,1.1fr) minmax(140px,.8fr) minmax(250px,1.4fr) minmax(190px,1.1fr) minmax(100px,.6fr);gap:8px 12px;border-left:4px solid var(--red);padding:6px 10px;background:color-mix(in srgb,var(--bg) 55%,transparent);border-radius:4px}
+.xresp label{font-size:12px;font-weight:800;display:block;margin-bottom:2px}.xresp .due{font-size:16px}
+.xsg td{text-align:center;font-weight:800;background:var(--soft)}.xsn td{height:64px;text-align:center;vertical-align:top}
+@media print{#printArea .xform{min-width:0;font-size:11px}#printArea .xresp{grid-template-columns:repeat(5,1fr)}#printArea .xform tr[data-dp]>td,#printArea .xform tr[data-dp]>th{-webkit-print-color-adjust:exact;print-color-adjust:exact}#printArea .xin,#printArea textarea{border:0;border-bottom:1px solid #999;border-radius:0}}
+
 .fsheet{border:2px solid var(--ink);border-radius:4px;padding:14px 16px;max-width:1300px}
 .ftop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:12px}.ftop h2{font-size:24px;text-align:center}.ftype{display:flex;gap:14px}.fno{justify-self:end;color:var(--mut);font-size:13px}
 .fgrid4{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 12px;margin-bottom:10px}.fcell label{font-size:12.5px;color:var(--mut);display:block}
@@ -472,7 +497,7 @@ function headHTML(c,i,ro){
 function viewSign(){
  if(!S.cases.length)return '<div class="empty">還沒有案件，請先到「案件追蹤」新增</div>';
  let c=S.cases.find(x=>x.id===cur)||S.cases[0];cur=c.id;const i=S.cases.indexOf(c),st=c.stage,d=ui.sdept||'';
- const chips=['',...SIGN_DEPTS].map(x=>{let cls='';if(x){const e=sEval(c,srec(c,st,x));cls='c-'+e.status}return `<button class="chip ${cls}" data-act="sdept" data-d="${x}" aria-pressed="${d===x}">${x||'全部部門'}</button>`}).join('');
+ const chips=['',...SIGN_DEPTS].map(x=>{let cls='';if(x){const e=sEval(c,srec(c,st,x));cls='c-'+e.status}return `<button class="chip ${cls}" ${x?`style="--cb:var(--dc${SIGN_DEPTS.indexOf(x)%9})"`:''} data-act="sdept" data-d="${x}" aria-pressed="${d===x}">${x||'全部部門'}</button>`}).join('');
  let body;
  if(!d){
   body=`<div class="sec"><h2>${esc(st)} 各部門會簽狀況</h2><button data-act="remindall">🔔 通知所有尚未開始的部門</button></div>
@@ -484,10 +509,9 @@ function viewSign(){
   body=`<div class="sec"><h2>${esc(d)}・${esc(st)} 審議</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-act="copylink" data-p="${P}">🔗 複製此部門的會簽連結</button></div></div>
   ${fieldHTML(st,d,r,P,false)}${respHTML(c,r,P,'in')}`;
  }
- return `<div class="casebar"><label style="flex:0 0 auto;color:var(--mut);font-size:13px">案件</label><select data-ui-case style="flex:1 1 260px;width:auto">${S.cases.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc((x.ecr||'（未填單號）')+'｜'+(x.oldPn||'')+(x.urgent?'｜急件':''))}</option>`).join('')}</select>
- <select data-path="cases.${i}.stage" style="flex:0 1 200px;width:auto"><option value="ECR" ${st==='ECR'?'selected':''}>ECR 工程變更申請單</option><option value="ECN" ${st==='ECN'?'selected':''}>ECN 工程變更通知單</option></select></div>
+ return `<div class="casebar"><label style="flex:0 0 auto;color:var(--mut);font-size:13px">案件</label><select data-ui-case style="flex:1 1 260px;width:auto">${S.cases.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc((x.ecr||'（未填單號）')+'｜'+(x.oldPn||'')+(x.urgent?'｜急件':''))}</option>`).join('')}</select></div>
  <details class="headbox" ${ui.headOpen?'open':''}><summary>${esc(st==='ECR'?'工程變更申請單（ECR）':'工程變更通知單（ECN）')}表頭：${esc(c.ecr||'（未填單號）')}｜${esc(c.oldPn||'')} → ${esc(c.newPn||'')}｜${c.urgent?'急件':'一般件'}（點開編輯）</summary>${headHTML(c,i,false)}</details>
- <div class="chips" role="group" aria-label="部門">${chips}</div>${body}
+ <div class="chips" role="group" aria-label="部門"><span class="stg">${['ECR','ECN'].map(x=>`<button class="stgb" data-act="setstage" data-st="${x}" aria-pressed="${st===x}">${x}<small>${x==='ECR'?'申請單':'通知單'}</small></button>`).join('')}</span>${chips}</div>${body}
  <details class="headbox"><summary>匯入部門回覆碼</summary><p class="hint">部門從會簽連結回覆後，會寄回一段「ECR回覆碼」。貼在這裡按匯入，就會更新到對應案件與部門。</p><textarea id="replyIn" rows="3" placeholder="ECRREPLY:..."></textarea><button style="margin-top:6px" data-act="importreply">匯入回覆</button></details>
  <datalist id="hrsList">${HRS_OPTS.map(h=>`<option value="${h}">`).join('')}</datalist>`;
 }
@@ -830,44 +854,73 @@ const FORM_DEF={
  ECR:{title:'工程變更申請單（ECR）',no:'0703-01-01 (A/4)',rows:['研發','業務','工廠','採購'],other:['品保','PM','生管','管理'],sign:['總經理','管理','PM','工廠','品保','採購','業務','研發']},
  ECN:{title:'工程變更通知單（ECN）',no:'0703-01-02 (A/3)',rows:['研發','採購','品保','工廠','管理','生管'],other:[],sign:['總經理','管理','PM','工廠','品保','採購','業務','研發']}
 };
-function respRow(c,r,P){
+const COMPANY='○○科技股份有限公司',COMPANY_EN='Your Company Inc.',FORMPFX='';
+function xResp(c,r,P){
  const e=sEval(c,r),act=c.urgent?'u':'n';
  const hr=(k,l)=>`<div class="fhr ${act===k?'on':''}"><span>${l}</span>${hrsInput(P+'.'+k+'h',r[k+'h'],l+'小時')}<small>小時 → ${r.start?esc(fmt(toLocal(k==='n'?e.dueN:e.dueU))):'—'}</small></div>`;
- return `<div class="fresp"><div><label>① 起始時間</label><div class="dtn"><input type="datetime-local" data-path="${P}.start" value="${esc(r.start)}"><button class="sm" data-act="now" data-path="${P}.start">現在</button></div></div>
- <div><label>② 應結束時間（自動）</label><b class="due">${e.due?esc(fmt(toLocal(e.due))):'—'}</b></div>
- <div><label>③ 預計應完成時間</label>${hr('n','一般件')}${hr('u','急件')}</div>
- <div><label>實際完成／狀態</label><div class="dtn"><input type="datetime-local" data-path="${P}.end" value="${esc(r.end)}"><button class="sm" data-act="now" data-path="${P}.end">現在</button></div><div style="margin-top:4px">${badge(e.status)}</div></div>
- <div><label>④ 催簽</label><button class="pri" data-act="remind" data-p="${P}">🔔 催簽</button><small class="hint" style="display:block;margin:4px 0 0">${r.rem.length?`已通知 ${r.rem.length} 次`:'尚未通知'}</small></div></div>`;
+ return `<div class="xresp"><div><label>①起始時間</label><div class="dtn"><input type="datetime-local" data-path="${P}.start" value="${esc(r.start)}"><button class="sm" data-act="now" data-path="${P}.start">現在</button></div></div>
+ <div><label>②應結束時間</label><b class="due">${e.due?esc(fmt(toLocal(e.due))):'—'}</b></div>
+ <div><label>③預計應完成時間</label>${hr('n','一般件')}${hr('u','急件')}</div>
+ <div><label>實際完成</label><div class="dtn"><input type="datetime-local" data-path="${P}.end" value="${esc(r.end)}"><button class="sm" data-act="now" data-path="${P}.end">現在</button></div>${badge(e.status)}</div>
+ <div><label>④催簽</label><button class="pri" data-act="remind" data-p="${P}">🔔 催簽</button><small class="hint" style="display:block;margin:3px 0 0">${r.rem.length?`已通知 ${r.rem.length} 次`:'尚未通知'}</small></div></div>`;
 }
-function deptBlock(c,i,st,d){
- const r=srec(c,st,d),P=`cases.${i}.sign.${st}.${d}`;
- const fs=(SF[st]||{})[d]||[];
- const inner=fieldHTML(st,d,r,P,false).replace('<div class="form sform">','<div class="form fform">');
- return `<tr><th class="fdept">${esc(d)}${d==='生管'?'<small>（建議新增）</small>':''}</th><td>${inner}${respRow(c,r,P)}</td></tr>`;
+function xField([k,l,t,o],r,P){
+ const p=P+'.f.'+k,v=(r.f||{})[k];
+ const box=(name,val,checked,path,type)=>`<label class="xo"><input type="${type||'radio'}" ${name?`name="${esc(name)}"`:''} data-path="${path}" ${type==='checkbox'?'data-type="multi"':''} value="${esc(val)}" ${checked?'checked':''}>${esc(val)}</label>`;
+ let body;
+ if(t==='yn'||t==='pick')body=(t==='yn'?YN:o).map(x=>box(p,x,v===x,p)).join('');
+ else if(t==='multi')body=o.map(x=>box('',x,(v||[]).includes(x),p,'checkbox')).join('');
+ else if(t==='date')body=`<input type="date" class="xin" data-path="${p}" value="${esc(v||'')}">`;
+ else if(t==='qty')body=`<input class="xin" data-path="${p}.q" value="${esc((v||{}).q||'')}" style="max-width:200px">`+o.map(x=>box(p,x,(v||{}).o===x,p+'.o')).join('');
+ else body=`<input class="xin" data-path="${p}" value="${esc(v||'')}">`;
+ return `<tr><td colspan="${ui._xcols}" class="xl"><span class="xlab">${esc(l)}：</span>${body}</td></tr>`;
+}
+function xDept(c,i,st,d,ecr){
+ const r=srec(c,st,d),P=`cases.${i}.sign.${st}.${d}`;const fs=(SF[st]||{})[d]||[];
+ ui._xcols=ecr?6:7;
+ const agreeCell=`<label class="xo"><input type="radio" name="${esc(P)}.agree" data-path="${P}.agree" value="同意" ${r.agree==='同意'?'checked':''}>是</label><label class="xo"><input type="radio" name="${esc(P)}.agree" data-path="${P}.agree" value="不同意" ${r.agree==='不同意'?'checked':''}>否</label>`;
+ const rows=[...fs.map(f=>xField(f,r,P)),
+  `<tr><td colspan="${ui._xcols}" class="xl"><span class="xlab">備註：</span><input class="xin" data-path="${P}.note" value="${esc(r.note)}" style="max-width:none;flex:1"></td></tr>`,
+  `<tr><td colspan="${ui._xcols}" class="xl"><span class="xlab">簽核人：</span><input class="xin" data-path="${P}.signer" value="${esc(r.signer)}" style="max-width:180px">${ecr?'':`<span class="xlab" style="margin-left:18px">是否同意：</span>${agreeCell}`}</td></tr>`,
+  `<tr><td colspan="${ui._xcols}" class="xr">${xResp(c,r,P)}</td></tr>`];
+ const n=rows.length,dk=Math.max(0,SIGN_DEPTS.indexOf(d))%9;
+ return rows.map(x=>x.replace('<tr>',`<tr data-dp style="--dbg:var(--dc${dk})">`)).map((x,j)=>j===0?x.replace(/<tr ([^>]*)>/,`<tr class="xdtop" $1><th class="xd" rowspan="${n}">${esc(d==='總經理'?'總經理':d)}${d==='生管'?'<small>（建議新增）</small>':''}</th>`).replace(/<\/tr>$/,ecr?`<td class="xag" rowspan="${n}">${agreeCell}</td></tr>`:'</tr>'):x).join('');
 }
 function viewForm(st){
  if(!S.cases.length)return '<div class="empty">還沒有案件，請先到「案件追蹤」新增</div>';
- const c=S.cases.find(x=>x.id===cur)||S.cases[0];cur=c.id;const i=S.cases.indexOf(c),D=FORM_DEF[st];
- const P=f=>`cases.${i}.${f}`;const inp=(f,l,type)=>`<div class="fcell"><label>${l}</label><input ${type?`type="${type}"`:''} data-path="${P(f)}" value="${esc(c[f]||'')}"></div>`;
- const head=st==='ECR'
-  ?`<div class="fgrid4">${inp('created','申請日期','date')}${inp('applyDept','申請單位')}${inp('applicant','申請人')}${inp('ecr','申請單編號（PLM ECR NO.）')}${inp('name','品名')}${inp('oldPn','料號')}${inp('verB','變更前版本')}${inp('needDate','變更需求日','date')}${inp('origDate','原圖生效日','date')}${inp('newPn','變更後料號')}</div>`
-  :`<div class="fgrid4">${inp('ecnDate','通知日期','date')}${inp('notifyDept','通知單位')}${inp('engineer','負責工程師')}${inp('ecn','通知單編號（PLM ECN NO.）')}${inp('name','品名')}${inp('oldPn','料號')}${inp('verB','變更前版本')}${inp('verA','變更後版本')}${inp('applyDept','申請變更單位')}${inp('ecr','變更申請單編號')}</div>`;
- const items=`<div class="fcell" style="grid-column:1/-1"><label>變更項目（可複選）</label><div class="opts">${CHG_ITEMS.map(x=>`<label class="opt"><input type="checkbox" data-path="${P('items')}" data-type="multi" value="${x}" ${(c.items||[]).includes(x)?'checked':''}>${x}</label>`).join('')}</div></div>`;
- const txt=(f,l)=>`<div class="fcell" style="grid-column:1/-1"><label>${l}</label><textarea rows="2" data-path="${P(f)}">${esc(c[f]||'')}</textarea></div>`;
- const signRow=D.sign.map(d=>{const r=srec(c,st,d);return `<td><div class="slab">${d==='總經理'?'總經理核准':esc(d)}</div><div class="sname">${esc(r.signer)||'&nbsp;'}</div><div class="sstat">${r.agree?esc(r.agree):''}${r.end?' '+esc(fmt(r.end).slice(5)):''}</div></td>`}).join('');
+ const c=S.cases.find(x=>x.id===cur)||S.cases[0];cur=c.id;const i=S.cases.indexOf(c),D=FORM_DEF[st],ecr=st==='ECR';
+ const P=f=>`cases.${i}.${f}`;const I=(f,type)=>`<input class="xin" ${type?`type="${type}"`:''} data-path="${P(f)}" value="${esc(c[f]||'')}">`;
+ const L=(t,cs)=>`<td class="xlb" ${cs?`colspan="${cs}"`:''}>${t}</td>`,V=(h,cs)=>`<td class="xv" ${cs?`colspan="${cs}"`:''}>${h}</td>`;
+ const items=CHG_ITEMS.map(x=>`<td class="xit"><div>${x}</div><input type="checkbox" data-path="${P('items')}" data-type="multi" value="${x}" ${(c.items||[]).includes(x)?'checked':''}></td>`).join('');
+ const urg=`<label class="xo big"><input type="radio" name="ft${i}" data-path="${P('urgent')}" data-type="bool" value="0" ${!c.urgent?'checked':''}>一般件</label><label class="xo big"><input type="radio" name="ft${i}" data-path="${P('urgent')}" data-type="bool" value="1" ${c.urgent?'checked':''}>急件</label>`;
+ const head=`<tr class="xh1"><td colspan="2"><div class="xlogo"><div class="lg">${esc(COMPANY.slice(0,2))}</div><div><div>${esc(COMPANY)}</div><small>${esc(COMPANY_EN)}</small></div></div></td><td colspan="4" class="xco">${esc(COMPANY)}</td><td colspan="2" class="xurg">${urg}</td></tr>
+ <tr class="xh2"><td colspan="6" class="xtitle">${ecr?'工程變更申請單(ECR)':'工程變更通知單(ECN)'}</td><td colspan="2" class="xno">${esc(FORMPFX+D.no)}</td></tr>`;
+ const body=ecr?`
+ <tr>${L('申請日期')}${V(I('created','date'))}${L('申請單位')}${V(I('applyDept'))}${L('申請人')}${V(I('applicant'))}${L('申請單編號：<br>PLM ECR NO.')}${V(I('ecr'))}</tr>
+ <tr>${L('品　名：')}${V(I('name'))}${L('料　號：')}${V(I('oldPn'),3)}${L('變更前版本：')}${V(I('verB'))}</tr>
+ <tr>${L('變更需求日：')}${V(I('needDate','date'))}${L('原圖生效日：')}${V(I('origDate','date'),3)}${L('變更後料號：')}${V(I('newPn'))}</tr>
+ <tr><td colspan="8" class="xsec">變更項目：（可複選）</td></tr><tr>${items}<td colspan="2"></td></tr>
+ <tr><td colspan="8" class="xbig"><div class="xlab">申請變更原因：（申請單位需檢附證明文件）</div><textarea rows="3" data-path="${P('reason')}">${esc(c.reason||'')}</textarea></td></tr>
+ <tr><td colspan="8" class="xbig"><div class="xlab">申請變更內容：</div><textarea rows="3" data-path="${P('content')}">${esc(c.content||'')}</textarea></td></tr>
+ <tr><td colspan="7" class="xsec">審　議：</td><td class="xsec" style="text-align:center">是否同意變更</td></tr>`:`
+ <tr>${L('通知日期')}${V(I('ecnDate','date'))}${L('通知單位')}${V(I('notifyDept'))}${L('負責工程師')}${V(I('engineer'))}${L('通知單編號：<br>PLM ECN NO.')}${V(I('ecn'))}</tr>
+ <tr>${L('品　名：')}${V(I('name'))}${L('料　號：')}${V(I('oldPn'),3)}${L('變更前版本：')}${V(I('verB'))}</tr>
+ <tr>${L('')}${V('')}${L('變更後料號：')}${V(I('newPn'),3)}${L('變更後版本：')}${V(I('verA'))}</tr>
+ <tr><td colspan="8" class="xsec">變更項目：（可複選）</td></tr><tr>${items}<td colspan="2"></td></tr>
+ <tr><td colspan="2" class="xlb" style="text-align:center">申請變更單位：</td>${V(I('applyDept'),2)}<td colspan="2" class="xlb" style="text-align:center">變更申請單編號：</td>${V(I('ecr'),2)}</tr>
+ <tr><td colspan="8" class="xbig"><div class="xlab">變更來源／原因簡述：</div><textarea rows="3" data-path="${P('reason')}">${esc(c.reason||'')}</textarea></td></tr>
+ <tr><td colspan="8" class="xbig"><div class="xlab">變更詳細內容：</div><textarea rows="3" data-path="${P('content')}">${esc(c.content||'')}</textarea></td></tr>
+ <tr><td colspan="8" class="xsec">審　議：</td></tr>`;
+ const depts=D.rows.map(d=>xDept(c,i,st,d,ecr)).join('')+(D.other.length?`<tr><td colspan="8" class="xsec">其他審議：</td></tr>`+D.other.map(d=>xDept(c,i,st,d,ecr)).join(''):'');
+ const sign=`<tr class="xsg">${D.sign.map(d=>`<td>${d==='總經理'?'總經理核准':esc(d)}</td>`).join('')}</tr><tr class="xsn">${D.sign.map(d=>{const r=srec(c,st,d);return `<td><div class="sname">${esc(r.signer)||'&nbsp;'}</div><div class="sstat">${r.agree?esc(r.agree):''}${r.end?' '+esc(fmt(r.end).slice(5)):''}</div></td>`}).join('')}</tr>`;
  return `<div class="casebar"><label style="flex:0 0 auto;color:var(--mut);font-size:13px">案件</label><select data-ui-case style="flex:1 1 260px;width:auto">${S.cases.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc((x.ecr||'（未填單號）')+'｜'+(x.oldPn||'')+(x.urgent?'｜急件':''))}</option>`).join('')}</select><button data-act="formprint" data-st="${st}">🖨 列印此單</button><button data-act="formremindall" data-st="${st}">🔔 通知所有尚未開始的部門</button></div>
- <div class="fsheet" id="fsheet">
-  <div class="ftop"><div class="ftype"><label class="opt"><input type="radio" name="ft${i}" data-path="${P('urgent')}" data-type="bool" value="0" ${!c.urgent?'checked':''}>一般件</label><label class="opt"><input type="radio" name="ft${i}" data-path="${P('urgent')}" data-type="bool" value="1" ${c.urgent?'checked':''}>急件</label></div><h2>${D.title}</h2><div class="fno">${D.no}</div></div>
-  ${head}<div class="fgrid4">${items}${st==='ECR'?txt('reason','申請變更原因（申請單位需檢附證明文件）')+txt('content','申請變更內容'):txt('reason','變更來源／原因簡述')+txt('content','變更詳細內容')}</div>
-  <table class="ftable"><thead><tr><th colspan="2">審　議${st==='ECR'?'（各部門填寫審議欄位，最後一格為回應欄位）':''}</th></tr></thead><tbody>
-  ${D.rows.map(d=>deptBlock(c,i,st,d)).join('')}
-  ${D.other.length?`<tr><th class="fdept" colspan="2" style="text-align:left">其他審議</th></tr>${D.other.map(d=>deptBlock(c,i,st,d)).join('')}`:''}
-  </tbody></table>
-  <table class="fsign"><tbody><tr>${signRow}</tr></tbody></table>
-  <p class="hint">簽核列會自動帶入各部門的簽核人、是否同意與完成時間。各部門也可以用「催簽」訊息裡的連結，在自己的電腦填寫後回覆。</p>
- </div><datalist id="hrsList">${HRS_OPTS.map(h=>`<option value="${h}">`).join('')}</datalist>`;
+ <div class="xwrap" id="fsheet"><table class="xform"><colgroup>${'<col>'.repeat(8)}</colgroup><tbody>${head}${body}${depts}${sign}</tbody></table>
+ <p class="hint">每個部門區塊的最後一格（淡灰底）是回應欄位。簽核列會自動帶入各部門的簽核人、是否同意與完成時間。</p></div>
+ <datalist id="hrsList">${HRS_OPTS.map(h=>`<option value="${h}">`).join('')}</datalist>`;
 }
+
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
+ if(a==='setstage'){const c=S.cases.find(x=>x.id===cur);if(c){c.stage=b.dataset.st;save();render()}e.stopImmediatePropagation();return}
  if(a==='formprint'){const d0=document.getElementById('fsheet');let d=document.getElementById('printArea');if(!d){d=document.createElement('div');d.id='printArea';document.body.appendChild(d)}const cl=d0.cloneNode(true);cl.querySelectorAll('input,textarea,select').forEach((x,ix)=>{const src=d0.querySelectorAll('input,textarea,select')[ix];if(x.type==='checkbox'||x.type==='radio')x.checked=src.checked;else if(x.tagName==='TEXTAREA')x.textContent=src.value;else x.setAttribute('value',src.value)});cl.querySelectorAll('button').forEach(x=>x.remove());d.innerHTML='';d.appendChild(cl);setTimeout(()=>{try{window.print()}catch(x){}},100);e.stopImmediatePropagation()}
  if(a==='formremindall'){const c=S.cases.find(x=>x.id===cur);const st=b.dataset.st,D=FORM_DEF[st];const n=nowLocal(),lines=[];[...D.rows,...D.other].forEach(d=>{const r=srec(c,st,d);if(!r.start){r.start=n;r.rem.push(n);lines.push(remindText(c,st,d))}});save();render();if(lines.length)showDlg(`已通知 ${lines.length} 個部門`,lines.join('\n\n────────\n\n'));else toast('所有部門都已通知過');e.stopImmediatePropagation()}
 },true);
