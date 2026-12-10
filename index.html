@@ -83,6 +83,13 @@ tr.newrow td{background:var(--new)}tr.keyrow td{background:var(--redbg)}
 dialog{border:2px solid var(--ink);border-radius:6px;max-width:min(680px,94vw);background:var(--bg);color:var(--ink)}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:4px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}.toast.on{opacity:1}
 @media(max-width:600px){table{font-size:13px}}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.thumb{display:flex;flex-direction:column;align-items:stretch;text-align:left;border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);font-weight:400;height:270px;overflow:hidden;cursor:zoom-in}
+.thumb:hover{border-color:var(--ink);box-shadow:0 2px 0 var(--ink)}.thumb>b{font-size:14px;margin-bottom:4px}
+.tsvg{flex:1;min-height:0;overflow:hidden;pointer-events:none}.tsvg svg.chart{max-height:200px;margin:0}.tsvg .legend{font-size:11px;margin:0 0 2px}.tsvg .empty{padding:14px;font-size:12px}
+.chartbox.big svg.chart{max-width:1100px}
+.fbar{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px 12px;padding:12px;background:var(--soft);border-radius:6px;margin-bottom:10px}.fbar label{font-size:12.5px;color:var(--mut);display:block}
+
 .kpis{gap:8px;border-top:0;margin-bottom:16px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .kpi{border:0;border-radius:6px;padding:7px 12px 6px;background:var(--soft);display:flex;align-items:baseline;gap:10px}
 .kpi b{display:inline;font-size:clamp(18px,2vw,26px)}.kpi span{font-size:12.5px;font-weight:700;color:inherit;opacity:.85}
@@ -531,9 +538,6 @@ function workHours(a,b){
  return Math.round(min/6)/10;
 }
 function signRows(){const out=[];S.cases.forEach(c=>Object.entries(c.sign||{}).forEach(([st,o])=>Object.entries(o||{}).forEach(([d,r])=>{if(!r||!r.start)return;const e=sEval(c,r);out.push({c,st,d,r,e,used:workHours(new Date(r.start),r.end?new Date(r.end):new Date()),plan:+(c.urgent?r.uh:r.nh)||0})})));return out}
-const CHARTS=[
- ['ontime','各部門會簽準時率'],['late','各部門逾期件數'],['status','會簽狀態分布'],['month','每月新增設變案件'],['hours','各部門平均耗時與預計時數'],['gate','各關卡逾期次數（G1–G12）']
-];
 function hbar(items,series,unit,max){
  if(!items.length)return '<div class="empty">還沒有資料。開始部門會簽或填寫關卡時間後就會出現，也可以按下方「產生示範資料」先看效果。</div>';
  const ns=series.length,bh=16,gap=2,rowH=ns*bh+(ns-1)*gap,rowGap=14,L=96,W=760,R=70,plotW=W-L-R;
@@ -543,7 +547,7 @@ function hbar(items,series,unit,max){
  ticks.forEach(v=>{const x=L+v/mx*plotW;s+=`<line x1="${x}" x2="${x}" y1="0" y2="${H-22}" class="grid"/><text x="${x}" y="${H-6}" class="tick" text-anchor="middle">${Math.round(v*10)/10}${unit==='%'?'%':''}</text>`});
  items.forEach((it,i)=>{const y0=i*(rowH+rowGap)+4;s+=`<text x="${L-8}" y="${y0+rowH/2+5}" class="lab" text-anchor="end">${esc(it.label)}</text>`;
   it.values.forEach((v,j)=>{const y=y0+j*(bh+gap),w=Math.max(v>0?3:0,v/mx*plotW);const col=it.colors?it.colors[j]:series[j].color;
-   s+=`<g class="hit"><rect x="${L}" y="${y-1}" width="${plotW}" height="${bh+2}" fill="transparent"/><rect x="${L}" y="${y}" width="${w}" height="${bh}" rx="3" fill="${col}"/><text x="${L+w+6}" y="${y+bh-3}" class="val">${Math.round(v*10)/10}${unit==='%'?'%':' '+unit}</text><title>${esc(it.label)}${ns>1?'｜'+esc(series[j].name):''}：${Math.round(v*10)/10}${unit==='%'?'%':' '+unit}${it.tip?'（'+esc(it.tip[j]||'')+'）':''}</title></g>`})});
+   s+=`<g class="hit"><rect x="${L}" y="${y-1}" width="${plotW}" height="${bh+2}" fill="transparent"/><rect x="${L}" y="${y}" width="${w}" height="${bh}" rx="3" fill="${col}"/>${v?`<text x="${L+w+6}" y="${y+bh-3}" class="val">${Math.round(v*10)/10}${unit==='%'?'%':' '+unit}</text>`:''}<title>${esc(it.label)}${ns>1?'｜'+esc(series[j].name):''}：${Math.round(v*10)/10}${unit==='%'?'%':' '+unit}${it.tip?'（'+esc(it.tip[j]||'')+'）':''}</title></g>`})});
  return s+'</svg>';
 }
 function vcol(items,series,unit){
@@ -558,37 +562,73 @@ function vcol(items,series,unit){
 }
 const legend=ser=>ser.length>1?`<div class="legend">${ser.map(x=>`<span><i style="background:${x.color}"></i>${esc(x.name)}</span>`).join('')}</div>`:'';
 function tableOf(head,rows){return `<details class="headbox"><summary>表格檢視</summary><div class="scroll"><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${i?'n':''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`}
+const CHARTS=[
+ ['ontime','各部門會簽準時率','fdsnctg'],['late','各部門逾期件數','fdsnctg'],['status','會簽狀態分布','fdsnctg'],['month','每月新增設變案件','fnc'],
+ ['hours','各部門平均耗時與預計時數','fdsnctg'],['gate','各關卡逾期次數（G1–G12）','fdnc'],['casedone','各案件會簽完成率','fdnctg'],['remind','各部門催簽次數','fdnctg']
+];
+function F(){return ui.flt=ui.flt||{from:'',to:'',dept:'',signer:'',ecr:'',pn:'',type:'',stage:''}}
+function fCases(){const f=F();return S.cases.filter(c=>{if(f.from&&(c.created||'')<f.from)return false;if(f.to&&(c.created||'')>f.to)return false;if(f.ecr&&!((c.ecr||'')+' '+(c.ecn||'')).toLowerCase().includes(f.ecr.toLowerCase()))return false;if(f.pn&&!((c.oldPn||'')+' '+(c.newPn||'')).toLowerCase().includes(f.pn.toLowerCase()))return false;if(f.type==='u'&&!c.urgent)return false;if(f.type==='n'&&c.urgent)return false;return true})}
+function fRows(){const f=F(),cs=new Set(fCases());return signRows().filter(x=>cs.has(x.c)&&(!f.dept||x.d===f.dept)&&(!f.signer||(x.r.signer||'').includes(f.signer))&&(!f.stage||x.st===f.stage))}
+function fDepts(){const f=F();return f.dept?SIGN_DEPTS.filter(d=>d===f.dept):SIGN_DEPTS}
+function filterBar(spec,k){
+ const f=F(),has=ch=>spec.includes(ch);const owners=[...new Set(S.gates.map(g=>g.owner).filter(Boolean))];
+ const depts=k==='gate'?owners:SIGN_DEPTS;
+ return `<div class="fbar">
+ ${has('f')?`<div><label>建立日期（起）</label><input type="date" data-flt="from" value="${esc(f.from)}"></div><div><label>建立日期（迄）</label><input type="date" data-flt="to" value="${esc(f.to)}"></div>`:''}
+ ${has('d')?`<div><label>${k==='gate'?'負責單位':'部門'}</label><select data-flt="dept"><option value="">全部</option>${depts.map(d=>`<option ${f.dept===d?'selected':''}>${esc(d)}</option>`).join('')}</select></div>`:''}
+ ${has('s')?`<div><label>簽核人</label><input data-flt="signer" value="${esc(f.signer)}" placeholder="姓名"></div>`:''}
+ ${has('n')?`<div><label>案號（ECR／ECN）</label><input data-flt="ecr" value="${esc(f.ecr)}" placeholder="部分文字即可"></div><div><label>料號</label><input data-flt="pn" value="${esc(f.pn)}" placeholder="部分文字即可"></div>`:''}
+ ${has('c')?`<div><label>案件類別</label><select data-flt="type"><option value="">全部</option><option value="n" ${f.type==='n'?'selected':''}>一般件</option><option value="u" ${f.type==='u'?'selected':''}>急件</option></select></div>`:''}
+ ${has('g')?`<div><label>階段</label><select data-flt="stage"><option value="">全部</option><option ${f.stage==='ECR'?'selected':''}>ECR</option><option ${f.stage==='ECN'?'selected':''}>ECN</option></select></div>`:''}
+ <div style="align-self:end"><button data-act="fltclear">清除篩選</button></div></div>`;
+}
 function chartHTML(k){
- const R=signRows(),S1='var(--s1)',S2='var(--s2)';
- const byD=SIGN_DEPTS.map(d=>({d,rows:R.filter(x=>x.d===d)}));
+ const R=fRows(),CS=fCases(),S1='var(--s1)',S2='var(--s2)';
+ const byD=fDepts().map(d=>({d,rows:R.filter(x=>x.d===d)}));
  if(k==='ontime'){const it=byD.map(({d,rows})=>{const done=rows.filter(x=>x.r.end),ok=done.filter(x=>x.e.status==='準時完成').length;return{label:d,values:[done.length?ok/done.length*100:0],n:done.length,ok}}).filter(x=>x.n);
   return {cap:'已完成會簽中，準時完成的比例。只計已填實際完成時間的紀錄。',svg:hbar(it,[{name:'準時率',color:S1}],'%',100),tbl:tableOf(['部門','已完成','準時','準時率'],it.map(x=>[x.label,x.n,x.ok,Math.round(x.values[0])+'%']))}}
  if(k==='late'){const it=byD.map(({d,rows})=>({label:d,values:[rows.filter(x=>x.e.status==='逾期未完成').length,rows.filter(x=>x.e.status==='逾期完成').length]})).filter(x=>x.values[0]+x.values[1]);const ser=[{name:'逾期未完成',color:S2},{name:'逾期完成',color:S1}];
-  return {cap:'依部門統計目前逾期的會簽件數，分成還沒完成和已完成但超時。',svg:legend(ser)+hbar(it,ser,'件'),tbl:tableOf(['部門','逾期未完成','逾期完成'],it.map(x=>[x.label,...x.values]))}}
+  return {cap:'依部門統計逾期的會簽件數，分成還沒完成和已完成但超時。',svg:legend(ser)+hbar(it,ser,'件'),tbl:tableOf(['部門','逾期未完成','逾期完成'],it.map(x=>[x.label,...x.values]))}}
  if(k==='status'){const st=['逾期未完成','進行中','逾期完成','準時完成'],col={逾期未完成:'var(--red)',進行中:'var(--warn)',逾期完成:'var(--mut)',準時完成:'var(--ok)'};const it=st.map(s=>({label:s,values:[R.filter(x=>x.e.status===s).length],colors:[col[s]]}));
-  return {cap:'所有已發出通知的部門會簽，依目前狀態分類。',svg:R.length?hbar(it,[{name:'件數',color:S1}],'件'):hbar([],[],''),tbl:tableOf(['狀態','件數'],it.map(x=>[x.label,x.values[0]]))}}
- if(k==='month'){const m={};S.cases.forEach(c=>{const k2=(c.created||'').slice(0,7);if(!k2)return;m[k2]=m[k2]||[0,0];m[k2][c.urgent?1:0]++});const ks=Object.keys(m).sort().slice(-12);const it=ks.map(x=>({label:x.slice(2).replace('-','/'),values:m[x]}));const ser=[{name:'一般件',color:S1},{name:'急件',color:S2}];
+  return {cap:'已發出通知的部門會簽，依目前狀態分類。',svg:R.length?hbar(it,[{name:'件數',color:S1}],'件'):hbar([],[],''),tbl:tableOf(['狀態','件數'],it.map(x=>[x.label,x.values[0]]))}}
+ if(k==='month'){const m={};CS.forEach(c=>{const k2=(c.created||'').slice(0,7);if(!k2)return;m[k2]=m[k2]||[0,0];m[k2][c.urgent?1:0]++});const ks=Object.keys(m).sort().slice(-12);const it=ks.map(x=>({label:x.slice(2).replace('-','/'),values:m[x]}));const ser=[{name:'一般件',color:S1},{name:'急件',color:S2}];
   return {cap:'依案件建立日期統計每月新增的設變案件，最多顯示最近 12 個月。',svg:legend(ser)+vcol(it,ser,'件'),tbl:tableOf(['月份','一般件','急件'],ks.map(x=>[x,...m[x]]))}}
  if(k==='hours'){const it=byD.map(({d,rows})=>{const n=rows.length;return{label:d,values:[n?rows.reduce((a,x)=>a+x.used,0)/n:0,n?rows.reduce((a,x)=>a+x.plan,0)/n:0],n}}).filter(x=>x.n);const ser=[{name:'實際平均耗時',color:S1},{name:'預計時數平均',color:S2}];
-  return {cap:'每個部門從起始時間到完成（未完成算到現在）的平均工作小時，和預計時數比較。只計上班時間。',svg:legend(ser)+hbar(it,ser,'小時'),tbl:tableOf(['部門','筆數','實際平均(小時)','預計平均(小時)'],it.map(x=>[x.label,x.n,Math.round(x.values[0]*10)/10,Math.round(x.values[1]*10)/10]))}}
- if(k==='gate'){const it=gatesOn().map(g=>{let a=0,b=0;S.cases.forEach(c=>{const s=ev(c,g).status;if(s==='逾期未完成')a++;if(s==='逾期完成')b++});return{label:g.id,values:[a,b]}}).filter(x=>x.values[0]+x.values[1]);const ser=[{name:'逾期未完成',color:S2},{name:'逾期完成',color:S1}];
-  return {cap:'依「案件追蹤」的關卡時間統計，每個關卡逾期的次數。',svg:legend(ser)+hbar(it,ser,'次'),tbl:tableOf(['關卡','逾期未完成','逾期完成'],it.map(x=>[x.label,...x.values]))}}
+  return {cap:'每個部門從起始到完成（未完成算到現在）的平均工作小時，和預計時數比較。只計上班時間。',svg:legend(ser)+hbar(it,ser,'小時'),tbl:tableOf(['部門','筆數','實際平均(小時)','預計平均(小時)'],it.map(x=>[x.label,x.n,Math.round(x.values[0]*10)/10,Math.round(x.values[1]*10)/10]))}}
+ if(k==='gate'){const f=F();const it=gatesOn().filter(g=>!f.dept||g.owner===f.dept).map(g=>{let a=0,b=0;CS.forEach(c=>{const s=ev(c,g).status;if(s==='逾期未完成')a++;if(s==='逾期完成')b++});return{label:g.id,values:[a,b]}}).filter(x=>x.values[0]+x.values[1]);const ser=[{name:'逾期未完成',color:S2},{name:'逾期完成',color:S1}];
+  return {cap:'依「案件追蹤」的關卡時間統計，每個關卡逾期的次數。部門篩選以關卡的負責單位為準。',svg:legend(ser)+hbar(it,ser,'次'),tbl:tableOf(['關卡','逾期未完成','逾期完成'],it.map(x=>[x.label,...x.values]))}}
+ if(k==='casedone'){const it=CS.map(c=>{const rs=R.filter(x=>x.c===c);const n=rs.length,d=rs.filter(x=>x.r.end).length;return{label:c.ecr||'（未填）',values:[n?d/n*100:0],n,d,tip:[`${d}/${n} 個部門完成`]}}).filter(x=>x.n);
+  return {cap:'每個案件已完成會簽的部門比例（已完成 ÷ 已通知）。',svg:hbar(it,[{name:'完成率',color:S1}],'%',100),tbl:tableOf(['案件','已通知部門','已完成','完成率'],it.map(x=>[x.label,x.n,x.d,Math.round(x.values[0])+'%']))}}
+ if(k==='remind'){const it=byD.map(({d,rows})=>({label:d,values:[rows.reduce((a,x)=>a+Math.max(0,(x.r.rem||[]).length-1),0),rows.length]})).filter(x=>x.values[1]);const ser=[{name:'催簽次數（不含第一次通知）',color:S2},{name:'會簽件數',color:S1}];
+  return {cap:'各部門被催簽的次數，和收到的會簽件數比較。催簽多代表需要追的次數多。',svg:legend(ser)+hbar(it,ser,'次'),tbl:tableOf(['部門','催簽次數','會簽件數'],it.map(x=>[x.label,...x.values]))}}
 }
 function viewAdmin(){
  let ok=false;try{ok=sessionStorage.getItem(ADMIN_KEY)==='1'}catch(e){}
  if(!ok)return `<div class="login"><h2>管理者登入</h2><p class="hint">請輸入管理者密碼。</p><div style="display:flex;gap:8px"><input type="password" id="admPw" placeholder="密碼" autocomplete="off" style="max-width:220px"><button class="pri" data-act="admlogin">登入</button></div></div>`;
- const k=ui.chart||'ontime',ch=chartHTML(k),R=signRows();
+ const R=signRows();const k=ui.chart||'';
  const kp=[['已通知會簽',R.length],['逾期未完成',R.filter(x=>x.e.status==='逾期未完成').length,1],['準時完成',R.filter(x=>x.e.status==='準時完成').length],['設變案件',S.cases.length]];
+ const f=F(),nf=Object.values(f).filter(Boolean).length;
+ let charts;
+ if(k){const c=CHARTS.find(x=>x[0]===k),ch=chartHTML(k),i=CHARTS.indexOf(c);
+  charts=`<div class="chartbox big"><div class="sec" style="margin:0 0 4px"><h3>${i+1}. ${esc(c[1])}</h3><div style="display:flex;gap:8px"><button class="sm" data-act="chartnav" data-d="-1">← 上一張</button><button class="sm" data-act="chartnav" data-d="1">下一張 →</button><button class="sm pri" data-act="chart" data-k="">✕ 回到全部圖表</button></div></div><p class="hint">${esc(ch.cap)}</p>${ch.svg}<h3 style="font-size:15px;margin:14px 0 6px">調整參數</h3>${filterBar(c[2],k)}${ch.tbl}</div>`;
+ }else{
+  charts=`<p class="hint">點任一張圖可以放大，並在圖下方調整時間、部門、簽核人、案號、料號等參數。${nf?`目前套用 ${nf} 個篩選條件。<button class="sm" data-act="fltclear">清除篩選</button>`:''}</p><div class="thumbs">${CHARTS.map(([id,l],i)=>{const ch=chartHTML(id);return `<button class="thumb" data-act="chart" data-k="${id}" aria-label="放大 ${esc(l)}"><b>${i+1}. ${esc(l)}</b><div class="tsvg">${ch.svg}</div></button>`}).join('')}</div>`;
+ }
  return `<div class="sec" style="margin-top:0"><h2>管理者頁面</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-act="demo">產生示範資料</button><button class="dang" data-act="demodel">刪除示範資料</button><button data-act="colreset">重設所有欄寬</button><button data-act="admlogout">登出</button></div></div>
  <p class="hint">登入管理者後，所有頁面表格的欄位標題右側會出現拖曳把手，拖曳即可調整欄寬並自動儲存；雙擊把手可還原該表格。</p>
  <div class="kpis">${kp.map(([l,v,r])=>`<div class="kpi ${r?'red':''}"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
- <div class="sec"><h2>統計圖</h2></div>
- <div class="chips" role="tablist" aria-label="統計圖">${CHARTS.map(([id,l],i)=>`<button class="chip" data-act="chart" data-k="${id}" aria-pressed="${k===id}">${i+1}. ${l}</button>`).join('')}</div>
- <div class="chartbox"><h3>${esc(CHARTS.find(x=>x[0]===k)[1])}</h3><p class="hint">${esc(ch.cap)}</p>${ch.svg}${ch.tbl}</div>
+ <div class="sec"><h2>統計圖（8 張）</h2></div>${charts}
  ${viewSignCfg()}
  <div class="sec"><h2>管理者密碼</h2></div><div style="display:flex;gap:8px;max-width:420px"><input type="password" id="admNew" placeholder="新密碼" autocomplete="new-password"><button data-act="admpw">變更密碼</button></div>
  <p class="hint">這個密碼只是簡單的門檻，用來避免同事誤改設定；網頁原始碼和瀏覽器資料都看得到，不是真正的資安保護。</p>`;
 }
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.flt===undefined)return;F()[t.dataset.flt]=t.value;render();e.stopImmediatePropagation()},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
+ if(a==='fltclear'){ui.flt=null;render();e.stopImmediatePropagation()}
+ if(a==='chartnav'){const i=CHARTS.findIndex(x=>x[0]===ui.chart);ui.chart=CHARTS[(i+(+b.dataset.d)+CHARTS.length)%CHARTS.length][0];render();e.stopImmediatePropagation()}
+ if(a==='chart'){ui.chart=b.dataset.k;render();scrollTo(0,document.querySelector('.thumbs,.chartbox')?.getBoundingClientRect().top+scrollY-80||0);e.stopImmediatePropagation()}
+},true);
+
 function makeDemo(){
  let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
  const months=['2026-08','2026-09','2026-10','2026-11','2026-12'];const list=[];
