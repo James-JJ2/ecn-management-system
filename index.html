@@ -83,6 +83,12 @@ tr.newrow td{background:var(--new)}tr.keyrow td{background:var(--redbg)}
 dialog{border:2px solid var(--ink);border-radius:6px;max-width:min(680px,94vw);background:var(--bg);color:var(--ink)}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:4px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}.toast.on{opacity:1}
 @media(max-width:600px){table{font-size:13px}}
+.kpis{gap:8px;border-top:0;margin-bottom:16px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.kpi{border:0;border-radius:6px;padding:7px 12px 6px;background:var(--soft);display:flex;align-items:baseline;gap:10px}
+.kpi b{display:inline;font-size:clamp(18px,2vw,26px)}.kpi span{font-size:12.5px;font-weight:700;color:inherit;opacity:.85}
+.kpi.red{background:var(--red);color:#fff}.kpi.red b{color:#fff}
+.kpi.red2{background:var(--redbg);color:var(--red)}.kpi.warn{background:var(--warnbg);color:var(--warn)}.kpi.ok{background:var(--okbg);color:var(--ok)}
+tr.clk{cursor:pointer}tr.clk:hover td{background:var(--soft)}
 :root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624)}
 .chartbox{border-top:2px solid var(--ink);padding-top:12px;margin-top:6px}.chartbox h3{font-size:18px}
 svg.chart{width:100%;height:auto;display:block;max-width:900px;margin:6px 0 10px}
@@ -225,23 +231,23 @@ function viewDash(){
  return `<div class="kpis">
  <div class="kpi"><b>${S.cases.length}</b><span>設變案件</span></div>
  <div class="kpi red"><b>${n('逾期未完成')}</b><span>逾期未完成關卡</span></div>
- <div class="kpi"><b>${n('進行中')}</b><span>進行中關卡</span></div>
- <div class="kpi"><b>${n('逾期完成')}</b><span>逾期完成關卡</span></div>
- <div class="kpi"><b>${n('準時完成')}</b><span>準時完成關卡</span></div></div>
+ <div class="kpi warn"><b>${n('進行中')}</b><span>進行中關卡</span></div>
+ <div class="kpi red2"><b>${n('逾期完成')}</b><span>逾期完成關卡</span></div>
+ <div class="kpi ok"><b>${n('準時完成')}</b><span>準時完成關卡</span></div></div>
  <div class="sec"><h2>現在逾期、還沒完成的關卡</h2><button class="pri" data-act="newcase">＋ 新增設變案件</button></div>
- ${late.length?`<div class="scroll"><table><thead><tr><th>案件</th><th>料號</th><th>關卡</th><th>負責單位</th><th class="n">已耗用</th><th class="n">時限</th><th>超時處理</th><th></th></tr></thead><tbody>${late.map(({c,g,e})=>`<tr><td>${esc(c.ecr)}${c.urgent?' <span class="b b-逾期完成">急件</span>':''}</td><td>${esc(c.oldPn)}</td><td><b>${esc(g.id)}</b> ${esc(g.name)}</td><td>${esc(g.owner)}</td><td class="n" style="color:var(--red);font-weight:700">${e.used} ${e.unit}</td><td class="n">${e.lim} ${e.unit}</td><td>${esc(g.esc)}</td><td><button class="sm" data-act="open" data-id="${c.id}">開啟</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">目前沒有逾期未完成的關卡</div>'}
+ ${late.length?`<div class="scroll"><table><thead><tr><th>案件</th><th>料號</th><th>關卡</th><th>負責單位</th><th class="n">已耗用</th><th class="n">時限</th><th>超時處理</th><th></th></tr></thead><tbody>${late.map(({c,g,e})=>`<tr class="clk" data-open="${c.id}" title="點一下到案件追蹤"><td>${esc(c.ecr)}${c.urgent?' <span class="b b-逾期完成">急件</span>':''}</td><td>${esc(c.oldPn)}</td><td><b>${esc(g.id)}</b> ${esc(g.name)}</td><td>${esc(g.owner)}</td><td class="n" style="color:var(--red);font-weight:700">${e.used} ${e.unit}</td><td class="n">${e.lim} ${e.unit}</td><td>${esc(g.esc)}</td><td><button class="sm" data-act="open" data-id="${c.id}">開啟</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">目前沒有逾期未完成的關卡</div>'}
  <div class="sec"><h2>各負責單位逾期狀況</h2></div><p class="hint">只計已開始的關卡。逾期率 = 逾期（含已完成）÷ 已開始。</p>
- ${dep.length?`<div class="scroll"><table><thead><tr><th>負責單位</th><th class="n">已開始</th><th class="n">逾期</th><th class="n">逾期未完成</th><th style="width:40%">逾期率</th></tr></thead><tbody>${dep.map(([k,o])=>`<tr><td>${esc(k)}</td><td class="n">${o.t}</td><td class="n">${o.l}</td><td class="n">${o.open}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${o.t?o.l/o.t*100:0}%"></i></div><span class="n">${o.t?Math.round(o.l/o.t*100):0}%</span></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">還沒有已開始的關卡</div>'}`;
+ ${dep.length?`<div class="scroll"><table><thead><tr><th>負責單位</th><th class="n">已開始</th><th class="n">逾期</th><th class="n">逾期未完成</th><th style="width:40%">逾期率</th></tr></thead><tbody>${dep.map(([k,o])=>`<tr class="clk" data-fdept="${esc(k)}" title="點一下看這個單位的逾期案件"><td>${esc(k)}</td><td class="n">${o.t}</td><td class="n">${o.l}</td><td class="n">${o.open}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${o.t?o.l/o.t*100:0}%"></i></div><span class="n">${o.t?Math.round(o.l/o.t*100):0}%</span></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">還沒有已開始的關卡</div>'}`;
 }
 
 function caseSummary(c){const es=gatesOn().map(g=>ev(c,g).status);return{late:es.filter(s=>s==='逾期未完成').length,done:es.filter(s=>s==='準時完成'||s==='逾期完成').length,tot:es.filter(s=>!['不適用','略過'].includes(s)).length}}
 function viewCases(){
  const q=ui.fq.toLowerCase();
- const list=S.cases.filter(c=>{const s=caseSummary(c);if(ui.fstat==='late'&&!s.late)return false;if(ui.fstat==='open'&&s.done===s.tot)return false;return !q||[c.ecr,c.oldPn,c.newPn,c.desc].join(' ').toLowerCase().includes(q)});
+ const list=S.cases.filter(c=>{const s=caseSummary(c);if(ui.fdept&&!caseLateFor(c,ui.fdept))return false;if(ui.fstat==='late'&&!s.late)return false;if(ui.fstat==='open'&&s.done===s.tot)return false;return !q||[c.ecr,c.oldPn,c.newPn,c.desc].join(' ').toLowerCase().includes(q)});
  const c=S.cases.find(x=>x.id===cur);
  return `<div class="casebar"><button class="pri" data-act="newcase">＋ 新增案件</button>
  <input placeholder="搜尋單號、料號" data-ui="fq" value="${esc(ui.fq)}">
- <select data-ui="fstat"><option value="">全部案件</option><option value="late" ${ui.fstat==='late'?'selected':''}>有逾期未完成</option><option value="open" ${ui.fstat==='open'?'selected':''}>尚未全部完成</option></select><span class="hint" style="margin:0">共 ${list.length} 件</span></div>
+ <select data-ui="fstat"><option value="">全部案件</option><option value="late" ${ui.fstat==='late'?'selected':''}>有逾期未完成</option><option value="open" ${ui.fstat==='open'?'selected':''}>尚未全部完成</option></select><span class="hint" style="margin:0">共 ${list.length} 件</span>${ui.fdept?`<button class="sm" data-act="clearfdept">篩選：${esc(ui.fdept)} 的逾期案件 ✕</button>`:''}</div>
  <div class="cards">${list.map(x=>{const s=caseSummary(x);return `<button class="case" data-act="open" data-id="${x.id}" aria-current="${x.id===cur}"><b>${esc(x.ecr||'（未填單號）')} ${x.urgent?'<span class="b b-逾期完成">急件</span>':''}</b><small>${esc(x.oldPn)} → ${esc(x.newPn)}</small><br><small>完成 ${s.done}/${s.tot}${s.late?` ｜ <span style="color:var(--red);font-weight:700">逾期 ${s.late}</span>`:''}</small></button>`}).join('')||'<div class="empty" style="flex:1">沒有符合的案件</div>'}</div>
  <div>${c?caseDetail(c):'<div class="empty">請從上方選一個案件，或新增案件</div>'}</div>`;
 }
@@ -601,7 +607,7 @@ document.addEventListener('click',e=>{
  if(a==='admpw'){const v=(document.getElementById('admNew').value||'').trim();if(v.length<3){toast('密碼至少 3 個字');return stop()}S.signCfg.pw=v;save();toast('密碼已變更');document.getElementById('admNew').value='';return stop()}
  if(a==='colreset'){S.colW={};save();render();toast('已還原所有欄寬');return stop()}
  if(a==='chart'){ui.chart=b.dataset.k;render();return stop()}
- if(a==='demo'){if(S.cases.some(c=>c.demo)){toast('已經有示範資料');return stop()}makeDemo();save();render();toast('已加入 9 件示範案件');return stop()}
+ if(a==='demo'){if(S.cases.some(c=>c.demo&&!String(c.id).startsWith('sample'))){toast('已經有示範資料');return stop()}makeDemo();save();render();toast('已加入 9 件示範案件');return stop()}
  if(a==='demodel'){const n=S.cases.filter(c=>c.demo).length;S.cases=S.cases.filter(c=>!c.demo);cur=(S.cases[0]||{}).id;save();render();toast(n?`已刪除 ${n} 件示範案件`:'沒有示範資料');return stop()}
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='admPw'){document.querySelector('[data-act=admlogin]')?.click()}});
@@ -626,6 +632,38 @@ function applyColW(){
   });
  });
 }
+
+/* ===== 範例案件與看板點擊 ===== */
+function addSamples(){
+ const now=new Date(),ago=h=>toLocal(new Date(now.getTime()-h*36e5));
+ const D=(ymdhm)=>ymdhm;
+ const mk=(n,o)=>Object.assign({id:'sample'+n,demo:true,ecn:'',stage:'ECR',items:['規格變更'],sign:{},g:{}},o);
+ const L=[
+  mk(2,{ecr:'ECR-範例-002',oldPn:'D-310-015-01',newPn:'D-310-015-02',urgent:false,created:'2026-11-03',desc:'範例：一般件，前段準時，生管 BOM 核准進行中',name:'端子座',
+   g:{G1:{start:'2026-11-03T09:00',end:'2026-11-03T15:00'},G2:{start:'2026-11-04T09:00',end:'2026-11-06T17:00'},G3:{start:'2026-11-09T09:00',end:'2026-11-10T11:00'},G5:{start:'2026-11-11T09:00',end:'2026-11-13T16:00'},G6:{start:'2026-11-16T09:00',end:'2026-11-17T10:00'},G7:{start:ago(2),end:''}}}),
+  mk(3,{ecr:'ECR-範例-003',oldPn:'D-420-108-01',newPn:'D-420-108-03',urgent:true,created:'2026-12-01',desc:'範例：客訴急件，業務會簽與生管核准逾期',name:'外殼上蓋',items:['材料變更'],
+   g:{G1:{start:'2026-12-01T09:00',end:'2026-12-01T11:00'},G1a:{start:'2026-12-01T09:00',end:'2026-12-01T12:00'},G2:{start:'2026-12-01T13:00',end:''},G7:{start:'2026-12-02T09:00',end:''},G9:{start:'2026-12-01T13:00',end:'2026-12-01T18:00'}}}),
+  mk(4,{ecr:'ECR-範例-004',oldPn:'D-205-033-02',newPn:'D-205-033-03',urgent:false,created:'2026-10-14',desc:'範例：一般件，全部準時結案',name:'彈片',
+   g:{G1:{start:'2026-10-14T09:00',end:'2026-10-14T16:00'},G2:{start:'2026-10-15T09:00',end:'2026-10-17T15:00'},G3:{start:'2026-10-20T09:00',end:'2026-10-21T09:00'},G4:{start:'2026-10-21T10:00',end:'2026-10-24T17:00'},G5:{start:'2026-10-27T09:00',end:'2026-10-28T16:00'},G6:{start:'2026-10-29T09:00',end:'2026-10-30T11:00'},G7:{start:'2026-10-30T13:00',end:'2026-10-31T10:00'},G8:{start:'2026-10-31T10:00',end:'2026-11-02T15:00'},G9:{start:'2026-10-31T10:00',end:'2026-11-03T11:00'},G10:{start:'2026-11-03T09:00',end:'2026-11-04T16:00'},G11:{start:'2026-10-30T13:00',end:'2026-11-02T10:00'},G12:{start:'2026-10-30T13:00',end:'2026-11-20T10:00'}}}),
+  mk(5,{ecr:'ECR-範例-005',oldPn:'D-512-220-01',newPn:'D-512-220-02',urgent:true,created:'2026-12-04',desc:'範例：急件，採購在途單清查逾期，舊料隔離進行中',name:'馬達固定架',items:['規格變更','料號變更'],
+   g:{G1:{start:'2026-12-04T09:00',end:'2026-12-04T10:30'},G1a:{start:'2026-12-04T09:00',end:'2026-12-04T11:00'},G2:{start:'2026-12-04T11:00',end:'2026-12-05T09:00'},G7:{start:'2026-12-07T09:00',end:'2026-12-07T12:00'},G8:{start:'2026-12-07T13:00',end:''},G10:{start:ago(3),end:''}}}),
+  mk(6,{ecr:'ECR-範例-006',oldPn:'D-118-047-01',newPn:'D-118-047-02',urgent:false,created:'2026-11-20',desc:'範例：一般件，ECN 簽核逾期（研發主管）',name:'導光板',items:['製程變更'],
+   g:{G1:{start:'2026-11-20T09:00',end:'2026-11-20T14:00'},G2:{start:'2026-11-23T09:00',end:'2026-11-27T17:00'},G3:{start:'2026-11-30T09:00',end:'2026-12-01T10:00'},G5:{start:'2026-12-01T13:00',end:''}}})
+ ];
+ const sg={研發:[0,1],業務:[1,0],PM:[0,1],工廠:[1,1],生管:[0,0],品保:[1,1],採購:[0,1],管理:[1,1],總經理:[1,1]};
+ L.forEach((c,ci)=>{c.sign.ECR={};SIGN_DEPTS.forEach((d,di)=>{const cf=S.signCfg.d[d];const st=c.created+'T09:00';const plan=c.urgent?cf.u:cf.n;const late=((ci+di)%3===0);const done=ci!==0||di<5;
+   const r={start:st,nh:cf.n,uh:cf.u,end:'',agree:done?'同意':'',signer:done?'範例':'',note:'',f:{},rem:[st]};if(done)r.end=toLocal(addWork(st,late?plan*1.6:plan*0.6));c.sign.ECR[d]=r})});
+ L.forEach(c=>{if(!S.cases.some(x=>x.id===c.id))S.cases.push(c)});
+}
+if(!EXT&&(S.sampleV||0)<2){ensureSign();addSamples();S.sampleV=2;save()}
+document.addEventListener('click',e=>{
+ if(e.target.closest('button,input,select,a'))return;
+ const tr=e.target.closest('tr[data-open],tr[data-fdept]');if(!tr)return;
+ if(tr.dataset.open){cur=tr.dataset.open;ui.fdept='';}else{ui.fdept=tr.dataset.fdept;const m=S.cases.find(c=>caseLateFor(c,ui.fdept));if(m)cur=m.id}
+ tab='cases';history.replaceState(null,'','#cases');render();scrollTo(0,0);
+},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-act=clearfdept]');if(!b)return;ui.fdept='';render();e.stopImmediatePropagation()},true);
+function caseLateFor(c,d){return gatesOn().some(g=>g.owner===d&&ev(c,g).status.startsWith('逾期'))}
 
 if(/^#signdept=/.test(location.hash)){tab='sign';ui.sdept=decodeURIComponent(location.hash.slice(10))}
 
