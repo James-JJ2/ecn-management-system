@@ -83,7 +83,7 @@ tr.newrow td{background:var(--new)}tr.keyrow td{background:var(--redbg)}
 dialog{border:2px solid var(--ink);border-radius:6px;max-width:min(680px,94vw);background:var(--bg);color:var(--ink)}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:4px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}.toast.on{opacity:1}
 @media(max-width:600px){table{font-size:13px}}
-.chip[style]{background:var(--cb)}.chip[style][aria-pressed=true]{background:var(--ink);color:var(--bg)}.stg{display:inline-flex;margin-right:10px;border:2px solid var(--ink);border-radius:8px;overflow:hidden}.stgb{border:0;border-radius:0;min-height:34px;padding:4px 14px;font-weight:800;background:var(--bg)}.stgb small{font-weight:600;margin-left:4px;font-size:12px}.stgb[aria-pressed=true]{background:var(--red);color:#fff}.stgb+.stgb{border-left:2px solid var(--ink)}
+.chip[style]{background:var(--cb)}.chip[style][aria-pressed=true]{background:var(--ink);color:var(--bg)}.stg{display:inline-flex;margin-right:10px;border:2px solid var(--ink);border-radius:8px;overflow:hidden}.stgb{border:0;border-radius:0;min-height:34px;padding:4px 14px;font-weight:800;background:var(--bg)}.stgb small{font-weight:600;margin-left:4px;font-size:12px}.stgb[aria-pressed=true]{background:var(--red);color:#fff}.stg.big .stgb{min-height:42px;padding:6px 20px;font-size:17px}.stgb+.stgb{border-left:2px solid var(--ink)}
 :root{--dc0:light-dark(#e8f1fd,#13233a);--dc1:light-dark(#fdeee4,#3a2216);--dc2:light-dark(#e2f6f0,#0f2e27);--dc3:light-dark(#fdf5dc,#33290d);--dc4:light-dark(#fce8f0,#3a1726);--dc5:light-dark(#e5f4e6,#13301a);--dc6:light-dark(#efeafb,#251d3d);--dc7:light-dark(#eef0f2,#24272b);--dc8:light-dark(#e3f3f7,#0f2a31)}
 .xwrap{max-width:1300px;overflow-x:auto}
 .xform{border-collapse:collapse;width:100%;min-width:1000px;border:2px solid var(--ink);font-size:14.5px;table-layout:fixed}
@@ -509,9 +509,9 @@ function viewSign(){
   body=`<div class="sec"><h2>${esc(d)}・${esc(st)} 審議</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-act="copylink" data-p="${P}">🔗 複製此部門的會簽連結</button></div></div>
   ${fieldHTML(st,d,r,P,false)}${respHTML(c,r,P,'in')}`;
  }
- return `<div class="casebar"><label style="flex:0 0 auto;color:var(--mut);font-size:13px">案件</label><select data-ui-case style="flex:1 1 260px;width:auto">${S.cases.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc((x.ecr||'（未填單號）')+'｜'+(x.oldPn||'')+(x.urgent?'｜急件':''))}</option>`).join('')}</select></div>
+ return `<div class="casebar"><span class="stg big">${['ECR','ECN'].map(x=>`<button class="stgb" data-act="setstage" data-st="${x}" aria-pressed="${st===x}">${x}<small>${x==='ECR'?'申請單':'通知單'}</small></button>`).join('')}</span><label style="flex:0 0 auto;color:var(--mut);font-size:13px">案件</label><select data-ui-case style="flex:1 1 260px;width:auto">${S.cases.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc((x.ecr||'（未填單號）')+'｜'+(x.oldPn||'')+(x.urgent?'｜急件':''))}</option>`).join('')}</select></div>
  <details class="headbox" ${ui.headOpen?'open':''}><summary>${esc(st==='ECR'?'工程變更申請單（ECR）':'工程變更通知單（ECN）')}表頭：${esc(c.ecr||'（未填單號）')}｜${esc(c.oldPn||'')} → ${esc(c.newPn||'')}｜${c.urgent?'急件':'一般件'}（點開編輯）</summary>${headHTML(c,i,false)}</details>
- <div class="chips" role="group" aria-label="部門"><span class="stg">${['ECR','ECN'].map(x=>`<button class="stgb" data-act="setstage" data-st="${x}" aria-pressed="${st===x}">${x}<small>${x==='ECR'?'申請單':'通知單'}</small></button>`).join('')}</span>${chips}</div>${body}
+ <div class="chips" role="group" aria-label="部門">${chips}</div>${body}
  <details class="headbox"><summary>匯入部門回覆碼</summary><p class="hint">部門從會簽連結回覆後，會寄回一段「ECR回覆碼」。貼在這裡按匯入，就會更新到對應案件與部門。</p><textarea id="replyIn" rows="3" placeholder="ECRREPLY:..."></textarea><button style="margin-top:6px" data-act="importreply">匯入回覆</button></details>
  <datalist id="hrsList">${HRS_OPTS.map(h=>`<option value="${h}">`).join('')}</datalist>`;
 }
