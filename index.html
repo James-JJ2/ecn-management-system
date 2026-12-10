@@ -83,6 +83,15 @@ tr.newrow td{background:var(--new)}tr.keyrow td{background:var(--redbg)}
 dialog{border:2px solid var(--ink);border-radius:6px;max-width:min(680px,94vw);background:var(--bg);color:var(--ink)}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:4px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}.toast.on{opacity:1}
 @media(max-width:600px){table{font-size:13px}}
+.xform td,.xform th{padding:3px 6px}
+.xl2{line-height:1.3}.xf{display:inline-flex;align-items:center;gap:2px;margin:2px 14px 2px 0;vertical-align:middle;flex-wrap:wrap}.xf.grow{display:flex;margin-right:0;flex-wrap:nowrap}
+.xl2:has(.grow){display:table-cell}.xl2 .xf.grow{display:inline-flex;width:min(100%,640px)}.xf.grow textarea{flex:1;min-height:28px;padding:3px 6px;resize:none;overflow:hidden;line-height:1.4;font-size:14px}
+.xl2 .xo{margin-right:8px}.xform .xin{min-height:28px;padding:2px 6px}
+.xr2{padding:3px 6px 4px}.xresp2{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;border-left:4px solid var(--red);padding:3px 8px;background:color-mix(in srgb,var(--bg) 55%,transparent);border-radius:3px;font-size:13px}
+.cr{display:inline-flex;align-items:center;gap:4px}.cr b{font-size:12.5px}.cr input[type=datetime-local]{min-height:28px;padding:2px 4px;width:172px}.cr input[type=number]{width:62px!important;min-height:28px;padding:2px 4px}.cr small{color:var(--mut)}.cr.on b{color:var(--red)}.cr .due{font-style:normal;font-weight:800}.cr .sm{min-height:28px}
+.xd{font-size:16px}
+@media print{#printArea .xresp2{font-size:10px}}
+
 .chip[style]{background:var(--cb)}.chip[style][aria-pressed=true]{background:var(--ink);color:var(--bg)}.stg{display:inline-flex;margin-right:10px;border:2px solid var(--ink);border-radius:8px;overflow:hidden}.stgb{border:0;border-radius:0;min-height:34px;padding:4px 14px;font-weight:800;background:var(--bg)}.stgb small{font-weight:600;margin-left:4px;font-size:12px}.stgb[aria-pressed=true]{background:var(--red);color:#fff}.stg.big .stgb{min-height:42px;padding:6px 20px;font-size:17px}.stgb+.stgb{border-left:2px solid var(--ink)}
 :root{--dc0:light-dark(#e8f1fd,#13233a);--dc1:light-dark(#fdeee4,#3a2216);--dc2:light-dark(#e2f6f0,#0f2e27);--dc3:light-dark(#fdf5dc,#33290d);--dc4:light-dark(#fce8f0,#3a1726);--dc5:light-dark(#e5f4e6,#13301a);--dc6:light-dark(#efeafb,#251d3d);--dc7:light-dark(#eef0f2,#24272b);--dc8:light-dark(#e3f3f7,#0f2a31)}
 .xwrap{max-width:1300px;overflow-x:auto}
@@ -389,7 +398,7 @@ function render(){
  if(EXT){document.getElementById('tabs').style.display='none';document.getElementById('main').innerHTML=viewExt();return}
  renderTabs();
  const V={dash:viewDash,cases:viewCases,gates:viewGates,matrix:viewMatrix,issues:viewIssues,setup:viewSetup,sign:viewSign,admin:viewAdmin,ecr:()=>viewForm('ECR'),ecn:()=>viewForm('ECN')}[tab]||viewDash;
- const y=scrollY;document.getElementById('main').innerHTML=V();applyColW();scrollTo(0,y);
+ const y=scrollY;document.getElementById('main').innerHTML=V();applyColW();document.querySelectorAll('#main textarea.ag').forEach(autoGrow);scrollTo(0,y);
 }
 function setPath(path,val){const k=path.split('.');let o=S;for(let j=0;j<k.length-1;j++){if(o[k[j]]==null)o[k[j]]={};o=o[k[j]]}o[k[k.length-1]]=val}
 function getPath(path){return path.split('.').reduce((o,k)=>o==null?o:o[k],S)}
@@ -857,35 +866,39 @@ const FORM_DEF={
 const COMPANY='○○科技股份有限公司',COMPANY_EN='Your Company Inc.',FORMPFX='';
 function xResp(c,r,P){
  const e=sEval(c,r),act=c.urgent?'u':'n';
- const hr=(k,l)=>`<div class="fhr ${act===k?'on':''}"><span>${l}</span>${hrsInput(P+'.'+k+'h',r[k+'h'],l+'小時')}<small>小時 → ${r.start?esc(fmt(toLocal(k==='n'?e.dueN:e.dueU))):'—'}</small></div>`;
- return `<div class="xresp"><div><label>①起始時間</label><div class="dtn"><input type="datetime-local" data-path="${P}.start" value="${esc(r.start)}"><button class="sm" data-act="now" data-path="${P}.start">現在</button></div></div>
- <div><label>②應結束時間</label><b class="due">${e.due?esc(fmt(toLocal(e.due))):'—'}</b></div>
- <div><label>③預計應完成時間</label>${hr('n','一般件')}${hr('u','急件')}</div>
- <div><label>實際完成</label><div class="dtn"><input type="datetime-local" data-path="${P}.end" value="${esc(r.end)}"><button class="sm" data-act="now" data-path="${P}.end">現在</button></div>${badge(e.status)}</div>
- <div><label>④催簽</label><button class="pri" data-act="remind" data-p="${P}">🔔 催簽</button><small class="hint" style="display:block;margin:3px 0 0">${r.rem.length?`已通知 ${r.rem.length} 次`:'尚未通知'}</small></div></div>`;
+ const hr=(k,l)=>`<span class="cr ${act===k?'on':''}"><b>${l}</b>${hrsInput(P+'.'+k+'h',r[k+'h'],l+'小時')}<small>h→${r.start?esc(fmt(toLocal(k==='n'?e.dueN:e.dueU)).slice(5)):'—'}</small></span>`;
+ return `<div class="xresp2"><span class="cr"><b>①起始</b><input type="datetime-local" data-path="${P}.start" value="${esc(r.start)}"><button class="sm" data-act="now" data-path="${P}.start">現在</button></span>
+ <span class="cr"><b>②應結束</b><em class="due">${e.due?esc(fmt(toLocal(e.due))):'—'}</em></span>
+ <span class="cr"><b>③預計</b></span>${hr('n','一般')}${hr('u','急件')}
+ <span class="cr"><b>完成</b><input type="datetime-local" data-path="${P}.end" value="${esc(r.end)}"><button class="sm" data-act="now" data-path="${P}.end">現在</button>${badge(e.status)}</span>
+ <span class="cr"><button class="sm pri" data-act="remind" data-p="${P}">🔔 催簽${r.rem.length?' ('+r.rem.length+')':''}</button></span></div>`;
 }
-function xField([k,l,t,o],r,P){
+function xFieldInline([k,l,t,o],r,P){
  const p=P+'.f.'+k,v=(r.f||{})[k];
  const box=(name,val,checked,path,type)=>`<label class="xo"><input type="${type||'radio'}" ${name?`name="${esc(name)}"`:''} data-path="${path}" ${type==='checkbox'?'data-type="multi"':''} value="${esc(val)}" ${checked?'checked':''}>${esc(val)}</label>`;
  let body;
  if(t==='yn'||t==='pick')body=(t==='yn'?YN:o).map(x=>box(p,x,v===x,p)).join('');
  else if(t==='multi')body=o.map(x=>box('',x,(v||[]).includes(x),p,'checkbox')).join('');
  else if(t==='date')body=`<input type="date" class="xin" data-path="${p}" value="${esc(v||'')}">`;
- else if(t==='qty')body=`<input class="xin" data-path="${p}.q" value="${esc((v||{}).q||'')}" style="max-width:200px">`+o.map(x=>box(p,x,(v||{}).o===x,p+'.o')).join('');
- else body=`<input class="xin" data-path="${p}" value="${esc(v||'')}">`;
- return `<tr><td colspan="${ui._xcols}" class="xl"><span class="xlab">${esc(l)}：</span>${body}</td></tr>`;
+ else if(t==='qty')body=`<input class="xin" data-path="${p}.q" value="${esc((v||{}).q||'')}" style="width:110px">`+o.map(x=>box(p,x,(v||{}).o===x,p+'.o')).join('');
+ else body=`<input class="xin" data-path="${p}" value="${esc(v||'')}" style="width:150px">`;
+ return `<span class="xf"><span class="xlab">${esc(l)}：</span>${body}</span>`;
 }
 function xDept(c,i,st,d,ecr){
  const r=srec(c,st,d),P=`cases.${i}.sign.${st}.${d}`;const fs=(SF[st]||{})[d]||[];
- ui._xcols=ecr?6:7;
- const agreeCell=`<label class="xo"><input type="radio" name="${esc(P)}.agree" data-path="${P}.agree" value="同意" ${r.agree==='同意'?'checked':''}>是</label><label class="xo"><input type="radio" name="${esc(P)}.agree" data-path="${P}.agree" value="不同意" ${r.agree==='不同意'?'checked':''}>否</label>`;
- const rows=[...fs.map(f=>xField(f,r,P)),
-  `<tr><td colspan="${ui._xcols}" class="xl"><span class="xlab">備註：</span><input class="xin" data-path="${P}.note" value="${esc(r.note)}" style="max-width:none;flex:1"></td></tr>`,
-  `<tr><td colspan="${ui._xcols}" class="xl"><span class="xlab">簽核人：</span><input class="xin" data-path="${P}.signer" value="${esc(r.signer)}" style="max-width:180px">${ecr?'':`<span class="xlab" style="margin-left:18px">是否同意：</span>${agreeCell}`}</td></tr>`,
-  `<tr><td colspan="${ui._xcols}" class="xr">${xResp(c,r,P)}</td></tr>`];
- const n=rows.length,dk=Math.max(0,SIGN_DEPTS.indexOf(d))%9;
- return rows.map(x=>x.replace('<tr>',`<tr data-dp style="--dbg:var(--dc${dk})">`)).map((x,j)=>j===0?x.replace(/<tr ([^>]*)>/,`<tr class="xdtop" $1><th class="xd" rowspan="${n}">${esc(d==='總經理'?'總經理':d)}${d==='生管'?'<small>（建議新增）</small>':''}</th>`).replace(/<\/tr>$/,ecr?`<td class="xag" rowspan="${n}">${agreeCell}</td></tr>`:'</tr>'):x).join('');
+ const cols=ecr?6:7,dk=Math.max(0,SIGN_DEPTS.indexOf(d))%9;
+ const agree=`<label class="xo"><input type="radio" name="${esc(P)}.agree" data-path="${P}.agree" value="同意" ${r.agree==='同意'?'checked':''}>是</label><label class="xo"><input type="radio" name="${esc(P)}.agree" data-path="${P}.agree" value="不同意" ${r.agree==='不同意'?'checked':''}>否</label>`;
+ const tr=`<tr data-dp style="--dbg:var(--dc${dk})">`;
+ const rows=[];
+ if(fs.length)rows.push(`<td colspan="${cols}" class="xl2">${fs.map(f=>xFieldInline(f,r,P)).join('')}</td>`);
+ rows.push(`<td colspan="${cols}" class="xl2"><span class="xf"><span class="xlab">簽核人：</span><input class="xin" data-path="${P}.signer" value="${esc(r.signer)}" style="width:120px"></span>${ecr?'':`<span class="xf"><span class="xlab">是否同意：</span>${agree}</span>`}<span class="xf grow"><span class="xlab">備註：</span><textarea class="ag" rows="1" data-path="${P}.note">${esc(r.note)}</textarea></span></td>`);
+ rows.push(`<td colspan="${cols}" class="xr2">${xResp(c,r,P)}</td>`);
+ const n=rows.length;
+ return rows.map((x,j)=>j===0?`<tr class="xdtop" data-dp style="--dbg:var(--dc${dk})"><th class="xd" rowspan="${n}">${esc(d)}${d==='生管'?'<small>（建議新增）</small>':''}</th>${x}${ecr?`<td class="xag" rowspan="${n}">${agree}</td>`:''}</tr>`:tr+x+'</tr>').join('');
 }
+function autoGrow(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('ag'))autoGrow(e.target)});
+
 function viewForm(st){
  if(!S.cases.length)return '<div class="empty">還沒有案件，請先到「案件追蹤」新增</div>';
  const c=S.cases.find(x=>x.id===cur)||S.cases[0];cur=c.id;const i=S.cases.indexOf(c),D=FORM_DEF[st],ecr=st==='ECR';
