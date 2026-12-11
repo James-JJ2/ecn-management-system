@@ -62,7 +62,7 @@ nav button[data-tab=admin],nav button[data-tab=admin][aria-selected=false]{--tc:
 nav button[data-tab=admin][aria-selected=true]{background:var(--tc);color:#fff}
 </style>
 <header>
-  <div><h1>設計變更管理系統<span class="verstamp" title="目前版本；若不是最新，請按 Ctrl+F5">v2026.12.11-1505 總表關鍵字搜尋</span></h1><p>依設計變更管制程序（0703）與設計管制程序（0702）建立 ｜ 關卡時限、負責單位皆可調整</p></div>
+  <div><h1>設計變更管理系統<span class="verstamp" title="目前版本；若不是最新，請按 Ctrl+F5">v2026.12.11-1510 欄位篩選＋急件紅字</span></h1><p>依設計變更管制程序（0703）與設計管制程序（0702）建立 ｜ 關卡時限、負責單位皆可調整</p></div>
   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div id="clock" style="font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px"></div><button id="themeBtn" class="theme" aria-label="切換深色或淺色模式"></button></div>
 </header>
 <nav id="tabs" role="tablist"></nav>
@@ -292,9 +292,9 @@ td.bcell{text-align:center;border:2px solid var(--bg);line-height:1.15;padding:3
 td.bcell b{display:block;font-size:12.5px}td.bcell small{display:block;font-size:10.5px;opacity:.85;white-space:nowrap}
 .bk-ok{background:light-dark(#bfe8c6,#1f5a2b)!important;color:light-dark(#0f4d1d,#d8f5dd)}
 .bk-late{background:light-dark(#c9e7b9,#3a5a1f)!important;color:light-dark(#3b5a12,#e5f5d0);box-shadow:inset 0 -3px 0 light-dark(#f2a7bd,#a0405e)}
-.bk-over{background:light-dark(#f9c9d6,#6a2236)!important;color:light-dark(#8a1236,#ffd9e3)}
-.bk-run{background:light-dark(#fbeaa8,#5a4a12)!important;color:light-dark(#6a5200,#fff1c2)}
-.bk-hold{background:light-dark(#d9d4ee,#3a3360)!important;color:light-dark(#3d2f7a,#e5e0ff)}
+.bk-over{background:light-dark(#fde6ec,#4a1a28)!important;color:light-dark(#8a1236,#ffd9e3)}
+.bk-run{background:light-dark(#fdf5d6,#40360f)!important;color:light-dark(#6a5200,#fff1c2)}
+.bk-hold{background:light-dark(#ece9f7,#2c2748)!important;color:light-dark(#3d2f7a,#e5e0ff)}
 .bk-wait{background:light-dark(#fafafa,#1a1a1a)!important;color:var(--mut);outline:1px dashed var(--line);outline-offset:-3px}
 .bk-none{background:transparent!important}
 .bprog{white-space:nowrap;font-size:12px}.bbar{display:inline-block;width:56px;height:8px;border-radius:4px;background:var(--line);margin-right:6px;vertical-align:middle;overflow:hidden}.bbar i{display:block;height:100%;background:#2e9a4a}
@@ -321,7 +321,8 @@ nav button[data-tab=board]{--tc:#b8860b;--tb:#f6e7bf}
 .btbl td.bcell.bk-late small{color:light-dark(#b0244a,#ff9fb8)}
 .btbl tbody tr td.bcell.bk-wait{background:transparent!important;outline:0;color:light-dark(#b5b5b5,#666)}
 .btbl tbody tr td.bcell.bk-none{background:transparent!important}
-.btbl td.bcell.bk-run,.btbl td.bcell.bk-over,.btbl td.bcell.bk-hold{box-shadow:inset 0 0 0 2px currentColor;font-weight:700}
+.tag.u{color:light-dark(#d4001a,#ff6b7d);font-weight:800}
+.btbl td.bcell.bk-run,.btbl td.bcell.bk-over,.btbl td.bcell.bk-hold{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 70%,transparent);font-weight:700}
 .btbl th{position:relative}.btbl .colgrip{right:0;width:8px;background:linear-gradient(90deg,transparent 40%,rgba(255,255,255,.55) 40% 60%,transparent 60%)}
 th .colgrip{right:0}
 .xform td.gmcell{vertical-align:top;padding:3px 5px;background:light-dark(#fff,#151515)!important;text-align:left}
@@ -343,6 +344,13 @@ th .colgrip{right:0}
 a.linkb{color:var(--ink);font-weight:800}
 .bsearch{display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex:1 1 360px;max-width:560px}
 .bsearch .bq{flex:1;min-height:28px;height:30px;font-size:13px;border-radius:999px;padding:0 12px}.bsearch .bqx{min-height:0;padding:2px 8px;border-radius:999px}.bqn{color:var(--red);font-weight:700;white-space:nowrap}
+.btbl th.bfh{cursor:pointer;user-select:none}.btbl th.bfh::after{content:' ▾' attr(data-sort);opacity:.6;font-size:10px}.btbl th.bfh.on{background:#7a5a00;color:#fff}.btbl th.bfh.on::after{opacity:1}
+.btbl tbody tr:nth-child(even){background:var(--bg)}.btbl tbody tr.zeb{background:light-dark(#e3effb,#16222e)!important}
+.bfpop{position:absolute;z-index:50;width:240px;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:8px;font-size:13px}
+.bfh2{font-weight:800;margin-bottom:6px}.bfrow{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}.bfrow .sm{min-height:0;padding:2px 8px}
+.bfs{width:100%;min-height:26px;height:28px;font-size:12px;margin:4px 0}
+.bflist{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:4px;padding:2px 4px}
+.bfo{display:flex;gap:6px;align-items:center;padding:1px 0;cursor:pointer;font-size:12.5px;justify-content:flex-start;text-align:left;white-space:nowrap;width:100%}.bfpop .bfo input[type=checkbox]{width:15px!important;height:15px!important;min-width:0;flex:0 0 15px;margin:0;padding:0}.bfpop .bfo span{flex:1;text-align:left}.bfo.all{font-weight:700}
 </style>
 <main class="band" id="main" style="padding-top:20px"></main>
 <p class="band hint" style="padding-top:0">資料存在這台電腦的瀏覽器裡。換電腦或給同事用，請到「設定與備份」匯出 JSON 再匯入。範例案件 A-100-001-01 的時間為假設，請改成實際紀錄。</p>
@@ -1066,12 +1074,12 @@ function viewBoard(){
  const cnt=(L,s)=>L.reduce((a,x)=>a+x.cells.filter(c=>c.s===s).length,0);
  const caseSt=x=>x.cells.some(c=>c.s==='hold')?'hold':x.cells.some(c=>c.s==='over')?'over':x.k>=x.m?'ok':'run';
  const kpi=(st,L)=>{const n=L.length,h=L.filter(x=>caseSt(x)==='hold').length,o=L.filter(x=>caseSt(x)==='over').length,d=L.filter(x=>caseSt(x)==='ok').length;
-  return `<div class="bkpi"><b>${st}</b><span class="bk-run">${lamp('run')} <em>${L.filter(x=>caseSt(x)==='run').length}</em></span><span class="bk-over">${lamp('over')} <em>${o}</em></span><span class="bk-hold">${lamp('hold')} <em>${h}</em></span><span class="bk-ok">${lamp('ok')} <em>${d}</em></span><span>共 <em>${n}</em> 案</span><label class="bsearch">🔍<input class="bq" data-st="${st}" value="${esc((ui.bq||{})[st]||'')}" placeholder="關鍵字：單號、料號、品名、部門、進行中／逾期／結案／Hold、急件"><button class="sm bqx" data-act="bqclear" data-st="${st}" title="清除">✕</button><small class="bqn" data-st="${st}"></small></label></div>`};
+  return `<div class="bkpi"><b>${st}</b><span class="bk-run">${lamp('run')} <em>${L.filter(x=>caseSt(x)==='run').length}</em></span><span class="bk-over">${lamp('over')} <em>${o}</em></span><span class="bk-hold">${lamp('hold')} <em>${h}</em></span><span class="bk-ok">${lamp('ok')} <em>${d}</em></span><span>共 <em>${n}</em> 案</span><label class="bsearch">🔍<input class="bq" data-st="${st}" value="${esc((ui.bq||{})[st]||'')}" placeholder="關鍵字：單號、料號、品名、部門、進行中／逾期／結案／Hold、急件"><button class="sm bqx" data-act="bqclear" data-st="${st}" title="清除搜尋與所有欄位篩選">✕</button><small class="bqn" data-st="${st}"></small></label></div>`};
  const tbl=(st,L)=>{const max=Math.max(4,...L.map(x=>x.m));
   return `<h2 class="bh2">${st==='ECR'?'ECR 工程變更申請單':'ECN 工程變更通知單'}　<small>${L.length} 案</small></h2>${kpi(st,L)}
-  <div class="scroll"><table class="btbl" data-st="${st}"><thead><tr><th>#</th><th class="lampc">燈號</th><th>單號</th><th>料號</th><th>品名</th><th>進度</th>${Array.from({length:max},(_,j)=>`<th class="bc">${j+1}</th>`).join('')}</tr></thead><tbody>
-  ${L.map((x,i)=>`<tr data-q="${esc([x.no,x.pn,x.name,x.reason||'',x.urgent?'急件':'一般件',LAMP[caseSt(x)][1],...x.cells.map(c=>c.d+(c.s==='wait'?'':BST[c.s][0]))].join(' ').toLowerCase())}"><td class="n">${i+1}</td><td class="lampc">${lamp(caseSt(x))}</td><td><a class="linkb" href="${location.href.split('#')[0]}#case=${st}:${x.id?'id:'+encodeURIComponent(x.id):'demo:'+i}" target="_blank" rel="noopener" title="在新分頁開啟這張 ${st} 表單，查看各部門細節">${esc(x.no)} ↗</a>${x.urgent?' <span class="tag u">急件</span>':''}</td><td>${esc(x.pn)}</td><td>${esc(x.name)}</td><td class="bprog"><span class="bbar"><i style="width:${Math.round(x.k/x.m*100)}%"></i></span>${x.k}/${x.m}</td>
-  ${Array.from({length:max},(_,j)=>{const c=x.cells[j];if(!c)return '<td class="bcell bk-none"></td>';const [lab,cls]=BST[c.s];return `<td class="bcell ${cls}" title="${j+1}. ${esc(c.d)}：${lab}${c.t?' '+esc(fmt(c.t)):''}"><b>${esc(c.d)}</b><small>${c.s==='wait'?'':lab}${c.t&&c.s!=='wait'?' '+esc(fmt(c.t).slice(5,10)):''}</small></td>`}).join('')}</tr>`).join('')}
+  <div class="scroll"><table class="btbl" data-st="${st}"><thead><tr><th class="bfh" data-col="0">#</th><th class="lampc bfh" data-col="1">燈號</th><th class="bfh" data-col="2">單號</th><th class="bfh" data-col="3">料號</th><th class="bfh" data-col="4">品名</th><th class="bfh" data-col="5">進度</th>${Array.from({length:max},(_,j)=>`<th class="bc bfh" data-col="${6+j}">${j+1}</th>`).join('')}</tr></thead><tbody>
+  ${L.map((x,i)=>`<tr data-q="${esc([x.no,x.pn,x.name,x.reason||'',x.urgent?'急件':'一般件',LAMP[caseSt(x)][1],...x.cells.map(c=>c.d+(c.s==='wait'?'':BST[c.s][0]))].join(' ').toLowerCase())}"><td class="n" data-v="${i+1}" data-n="${i+1}">${i+1}</td><td class="lampc" data-v="${LAMP[caseSt(x)][1]}">${lamp(caseSt(x))}</td><td data-v="${esc(x.no)}${x.urgent?'（急件）':''}"><a class="linkb" href="${location.href.split('#')[0]}#case=${st}:${x.id?'id:'+encodeURIComponent(x.id):'demo:'+i}" target="_blank" rel="noopener" title="在新分頁開啟這張 ${st} 表單，查看各部門細節">${esc(x.no)} ↗</a>${x.urgent?' <span class="tag u">急件</span>':''}</td><td data-v="${esc(x.pn)}">${esc(x.pn)}</td><td data-v="${esc(x.name)}">${esc(x.name)}</td><td class="bprog" data-v="${x.k}/${x.m}" data-n="${x.k/x.m}"><span class="bbar"><i style="width:${Math.round(x.k/x.m*100)}%"></i></span>${x.k}/${x.m}</td>
+  ${Array.from({length:max},(_,j)=>{const c=x.cells[j];if(!c)return '<td class="bcell bk-none" data-v="（無）"></td>';const [lab,cls]=BST[c.s];return `<td class="bcell ${cls}" data-v="${esc(c.d)}：${c.s==='wait'?'未輪到':lab.replace('✓ ','')}" title="${j+1}. ${esc(c.d)}：${lab}${c.t?' '+esc(fmt(c.t)):''}"><b>${esc(c.d)}</b><small>${c.s==='wait'?'':lab}${c.t&&c.s!=='wait'?' '+esc(fmt(c.t).slice(5,10)):''}</small></td>`}).join('')}</tr>`).join('')}
   </tbody></table></div>`};
  return `<div class="sec"><h2>ECR／ECN 總表追蹤</h2><div class="seg"><button data-act="bmode" data-m="demo" aria-pressed="${mode==='demo'}">示範資料（ECR 15 案／ECN 8 案）</button><button data-act="bmode" data-m="real" aria-pressed="${mode==='real'}">實際案件</button></div></div>
  <p class="hint">每列一個案件，會簽部門依順序橫向展開（1、2、3…）。拖曳表頭欄位右緣可調整欄寬（雙擊還原）。${mode==='demo'?'目前顯示的是<b>示範資料</b>，不會存進系統。點單號會在新分頁打開該案的示範表單，可看各部門細節。':'點單號會在新分頁開啟該案件的表單。'}</p>
@@ -1122,9 +1130,32 @@ function openCaseFromHash(){
  tab=st.toLowerCase();history.replaceState(null,'','#'+tab);document.title=(S.cases.find(x=>x.id===cur)||{}).ecr+'｜'+st+' 表單';return true;
 }
 function boardFilter(st){const q=((ui.bq||{})[st]||'').trim().toLowerCase(),t=document.querySelector(`table.btbl[data-st="${st}"]`);if(!t)return;
- const terms=q.split(/\s+/).filter(Boolean);let n=0,all=0;
- t.querySelectorAll('tbody tr').forEach(r=>{all++;const ok=terms.every(w=>r.dataset.q.includes(w));r.style.display=ok?'':'none';if(ok)n++});
- const c=document.querySelector(`.bqn[data-st="${st}"]`);if(c)c.textContent=q?`找到 ${n}／${all} 案`:'';}
+ const terms=q.split(/\s+/).filter(Boolean),cf=((ui.bf||{})[st])||{},srt=((ui.bs||{})[st])||null;let n=0,all=0;const tb=t.tBodies[0],rows=[...tb.rows];
+ rows.forEach(r=>{all++;let ok=terms.every(w=>r.dataset.q.includes(w));if(ok)for(const k in cf){const v=(r.cells[k]||{}).dataset?.v??'';if(cf[k]&&cf[k].length&&!cf[k].includes(v)){ok=false;break}}r.style.display=ok?'':'none';if(ok)n++});
+ const val=(r,k)=>{const c=r.cells[k];if(!c)return '';return c.dataset.n!=null?+c.dataset.n:(c.dataset.v||'')};
+ const ord=srt?rows.slice().sort((a,b)=>{const x=val(a,srt.col),y=val(b,srt.col);const r=typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'zh-Hant');return srt.dir*r}):rows.slice().sort((a,b)=>+a.cells[0].dataset.n-+b.cells[0].dataset.n);
+ ord.forEach(r=>tb.appendChild(r));let z=0;ord.forEach(r=>{if(r.style.display!=='none')r.classList.toggle('zeb',(z++)%2===1)});
+ t.querySelectorAll('th.bfh').forEach(th=>{const k=th.dataset.col;th.classList.toggle('on',!!(cf[k]&&cf[k].length)||!!(srt&&srt.col==k));th.dataset.sort=srt&&srt.col==k?(srt.dir>0?'▲':'▼'):''});
+ const c=document.querySelector(`.bqn[data-st="${st}"]`);if(c)c.textContent=(q||Object.values(cf).some(a=>a&&a.length))?`找到 ${n}／${all} 案`:'';}
+function bfClose(){document.querySelectorAll('.bfpop').forEach(x=>x.remove())}
+function bfOpen(th){bfClose();const t=th.closest('table'),st=t.dataset.st,k=+th.dataset.col;ui.bf=ui.bf||{};ui.bf[st]=ui.bf[st]||{};ui.bs=ui.bs||{};
+ const vals=[...new Set([...t.tBodies[0].rows].map(r=>(r.cells[k]||{}).dataset?.v??''))].sort((a,b)=>String(a).localeCompare(String(b),'zh-Hant',{numeric:true}));
+ const sel=ui.bf[st][k]||[];const pop=document.createElement('div');pop.className='bfpop';
+ pop.innerHTML=`<div class="bfh2">${esc(th.textContent.replace(/[▲▼]/g,''))} 篩選／排序</div><div class="bfrow"><button class="sm" data-bf="asc">▲ 由小到大</button><button class="sm" data-bf="desc">▼ 由大到小</button></div>
+ <input class="bfs" placeholder="搜尋選項…"><label class="bfo all"><input type="checkbox" data-bfall ${sel.length?'':'checked'}>（全選）</label><div class="bflist">${vals.map(v=>`<label class="bfo"><input type="checkbox" value="${esc(v)}" ${!sel.length||sel.includes(v)?'checked':''}>${esc(v||'（空白）')}</label>`).join('')}</div>
+ <div class="bfrow"><button class="sm pri" data-bf="ok">確定</button><button class="sm" data-bf="clr">清除此欄</button><button class="sm" data-bf="x">取消</button></div>`;
+ document.body.appendChild(pop);const r=th.getBoundingClientRect();pop.style.left=Math.min(innerWidth-250,r.left+scrollX)+'px';pop.style.top=(r.bottom+scrollY+2)+'px';
+ const boxes=()=>[...pop.querySelectorAll('.bflist input')];
+ pop.querySelector('[data-bfall]').addEventListener('change',e=>boxes().forEach(b=>{if(b.closest('label').style.display!=='none')b.checked=e.target.checked}));
+ pop.querySelector('.bfs').addEventListener('input',e=>{const q=e.target.value.toLowerCase();boxes().forEach(b=>b.closest('label').style.display=b.value.toLowerCase().includes(q)?'':'none')});
+ pop.addEventListener('click',e=>{const b=e.target.closest('[data-bf]');if(!b)return;const a=b.dataset.bf;
+  if(a==='asc'||a==='desc'){ui.bs[st]={col:k,dir:a==='asc'?1:-1};bfClose();boardFilter(st);return}
+  if(a==='ok'){const on=boxes().filter(x=>x.checked).map(x=>x.value);ui.bf[st][k]=on.length===vals.length?[]:on;bfClose();boardFilter(st);return}
+  if(a==='clr'){delete ui.bf[st][k];if(ui.bs[st]&&ui.bs[st].col===k)delete ui.bs[st];bfClose();boardFilter(st);return}
+  bfClose()});
+ setTimeout(()=>pop.querySelector('.bfs').focus(),0);
+}
+document.addEventListener('click',e=>{const th=e.target.closest&&e.target.closest('th.bfh');if(th&&!e.target.closest('.colgrip')){bfOpen(th);e.stopPropagation();return}if(!e.target.closest('.bfpop'))bfClose()},true);
 document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('bq')){ui.bq=ui.bq||{};ui.bq[t.dataset.st]=t.value;boardFilter(t.dataset.st)}});
 /* ===== 工程變更申請單／通知單（表單版面） ===== */
 const FORM_DEF={
@@ -1263,7 +1294,7 @@ document.addEventListener('click',e=>{
  const a=b.dataset.act;if(!a)return;
  const conf=(msg,fn)=>{if(b.dataset.armed){fn()}else{b.dataset.armed=1;const o=b.textContent;b.textContent=msg;setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=o}},3000)}};
  if(a==='newcase'){const c={id:'c'+Date.now(),ecr:'',oldPn:'',newPn:'',urgent:true,desc:'',created:ymd(new Date()),g:{}};S.cases.unshift(c);cur=c.id;tab='cases';history.replaceState(null,'','#cases');save();render();document.querySelector('[data-path="cases.0.ecr"]')?.focus();return}
- if(a==='bqclear'){ui.bq=ui.bq||{};ui.bq[b.dataset.st]='';const i=document.querySelector(`.bq[data-st="${b.dataset.st}"]`);if(i){i.value='';i.focus()}boardFilter(b.dataset.st);return}
+ if(a==='bqclear'){ui.bq=ui.bq||{};ui.bq[b.dataset.st]='';if(ui.bf)delete ui.bf[b.dataset.st];if(ui.bs)delete ui.bs[b.dataset.st];const i=document.querySelector(`.bq[data-st="${b.dataset.st}"]`);if(i){i.value='';i.focus()}boardFilter(b.dataset.st);return}
  if(a==='bmode'){ui.bmode=b.dataset.m;render();return}
  if(a==='open'){cur=b.dataset.id;tab='cases';history.replaceState(null,'','#cases');render();return}
  if(a==='delcase')return conf('再按一次確認刪除',()=>{S.cases=S.cases.filter(c=>c.id!==b.dataset.id);cur=(S.cases[0]||{}).id;save();render();toast('案件已刪除')});
