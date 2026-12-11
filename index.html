@@ -286,9 +286,9 @@ input.latest{background:#cfcfcf!important}
 .bh2{margin:16px 0 4px;font-size:18px}.bh2 small{color:var(--mut);font-weight:600}
 .blegend{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.blegend span{padding:1px 10px;border-radius:4px;font-size:12px;font-weight:700;border:1px solid var(--line)}
 .bkpi{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 6px;font-size:13px}.bkpi>b{font-size:14px;margin-right:4px}.bkpi span{padding:2px 10px;border-radius:999px;border:1px solid var(--line)}.bkpi em{font-style:normal;font-weight:900;font-size:15px}
-.btbl{font-size:13px}.btbl th.bc{text-align:center;min-width:78px}
+.btbl{font-size:13px}.btbl th.bc{text-align:center;width:84px}
 .btbl td{padding:2px 6px}.btbl tr.bclick{cursor:pointer}.btbl tr.bclick:hover td{filter:brightness(.96)}
-td.bcell{text-align:center;border:2px solid var(--bg);line-height:1.15;padding:3px 4px;min-width:78px}
+td.bcell{text-align:center;border:2px solid var(--bg);line-height:1.15;padding:3px 4px;overflow:hidden}
 td.bcell b{display:block;font-size:12.5px}td.bcell small{display:block;font-size:10.5px;opacity:.85;white-space:nowrap}
 .bk-ok{background:light-dark(#bfe8c6,#1f5a2b)!important;color:light-dark(#0f4d1d,#d8f5dd)}
 .bk-late{background:light-dark(#c9e7b9,#3a5a1f)!important;color:light-dark(#3b5a12,#e5f5d0);box-shadow:inset 0 -3px 0 light-dark(#f2a7bd,#a0405e)}
@@ -322,6 +322,8 @@ nav button[data-tab=board]{--tc:#b8860b;--tb:#f6e7bf}
 .btbl tbody tr td.bcell.bk-wait{background:transparent!important;outline:0;color:light-dark(#b5b5b5,#666)}
 .btbl tbody tr td.bcell.bk-none{background:transparent!important}
 .btbl td.bcell.bk-run,.btbl td.bcell.bk-over,.btbl td.bcell.bk-hold{box-shadow:inset 0 0 0 2px currentColor;font-weight:700}
+.btbl th{position:relative}.btbl .colgrip{right:0;width:8px;background:linear-gradient(90deg,transparent 40%,rgba(255,255,255,.55) 40% 60%,transparent 60%)}
+th .colgrip{right:0}
 </style>
 <main class="band" id="main" style="padding-top:20px"></main>
 <p class="band hint" style="padding-top:0">資料存在這台電腦的瀏覽器裡。換電腦或給同事用，請到「設定與備份」匯出 JSON 再匯入。範例案件 A-100-001-01 的時間為假設，請改成實際紀錄。</p>
@@ -870,7 +872,7 @@ function applyColW(){
  document.querySelectorAll('#main table').forEach((t,ti)=>{
   if(!t.tHead||t.classList.contains('kv'))return;const ths=[...t.tHead.rows[0].cells];const key=tab+':'+ti+':'+ths.length;const w=S.colW[key];
   if(w&&w.length===ths.length){t.style.tableLayout='fixed';t.style.width=w.reduce((a,b)=>a+b,0)+'px';t.style.minWidth='0';ths.forEach((th,i)=>{th.style.width=w[i]+'px';th.style.whiteSpace='normal'});t.querySelectorAll('td').forEach(td=>{td.style.minWidth='0';td.style.overflow='hidden'})}
-  if(!adm)return;
+  if(!adm&&!t.classList.contains('btbl'))return;
   ths.forEach((th,i)=>{const g=document.createElement('span');g.className='colgrip';g.title='拖曳調整欄寬（雙擊還原此表）';th.appendChild(g);
    g.addEventListener('dblclick',ev=>{ev.stopPropagation();delete S.colW[key];save();render();toast('已還原此表欄寬')});
    g.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();
@@ -1052,7 +1054,7 @@ function viewBoard(){
   ${Array.from({length:max},(_,j)=>{const c=x.cells[j];if(!c)return '<td class="bcell bk-none"></td>';const [lab,cls]=BST[c.s];return `<td class="bcell ${cls}" title="${j+1}. ${esc(c.d)}：${lab}${c.t?' '+esc(fmt(c.t)):''}"><b>${esc(c.d)}</b><small>${c.s==='wait'?'':lab}${c.t&&c.s!=='wait'?' '+esc(fmt(c.t).slice(5,10)):''}</small></td>`}).join('')}</tr>`).join('')}
   </tbody></table></div>`};
  return `<div class="sec"><h2>ECR／ECN 總表追蹤</h2><div class="seg"><button data-act="bmode" data-m="demo" aria-pressed="${mode==='demo'}">示範資料（ECR 15 案／ECN 8 案）</button><button data-act="bmode" data-m="real" aria-pressed="${mode==='real'}">實際案件</button></div></div>
- <p class="hint">每列一個案件，會簽部門依順序橫向展開（1、2、3…）。${mode==='demo'?'目前顯示的是<b>示範資料</b>，不會存進系統。':'點單號可開啟該案件。'}</p>
+ <p class="hint">每列一個案件，會簽部門依順序橫向展開（1、2、3…）。拖曳表頭欄位右緣可調整欄寬（雙擊還原）。${mode==='demo'?'目前顯示的是<b>示範資料</b>，不會存進系統。':'點單號可開啟該案件。'}</p>
  <div class="blegend"><b>燈號：</b>${Object.keys(LAMP).map(k=>`<span class="lg2">${lamp(k)}</span>`).join('')}<b style="margin-left:10px">部門格：</b>${Object.values(BST).map(([l,c])=>`<span class="${c}">${l}</span>`).join('')}</div>
  ${tbl('ECR',B.ECR)}${tbl('ECN',B.ECN)}`;
 }
