@@ -300,6 +300,16 @@ td.bcell b{display:block;font-size:12.5px}td.bcell small{display:block;font-size
 .bprog{white-space:nowrap;font-size:12px}.bbar{display:inline-block;width:56px;height:8px;border-radius:4px;background:var(--line);margin-right:6px;vertical-align:middle;overflow:hidden}.bbar i{display:block;height:100%;background:#2e9a4a}
 nav button[data-tab=board]{--tc:#b8860b;--tb:#f6e7bf}
 .linkb{font-weight:800;min-height:0;padding:0 6px;border-color:transparent;background:none;text-decoration:underline}
+.lampc{text-align:center;white-space:nowrap;width:1%}
+.lamp{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;border:1px solid rgba(0,0,0,.35)}
+.lamp.g{background:radial-gradient(circle at 35% 30%,#b8ffc8,#18a83a 60%,#0b6a22);box-shadow:0 0 6px #22c24c}
+.lamp.y{background:radial-gradient(circle at 35% 30%,#fff6c0,#f2b705 60%,#a87a00);box-shadow:0 0 6px #f5c518}
+.lamp.r{background:radial-gradient(circle at 35% 30%,#ffc0c0,#e01b2f 60%,#8a0b18);box-shadow:0 0 6px #ff3347;animation:lampb 1.2s infinite}
+.lamp.b{background:radial-gradient(circle at 35% 30%,#c6e2ff,#1f6fe0 60%,#0b3d8a);box-shadow:0 0 6px #3a8bff}
+@keyframes lampb{50%{box-shadow:0 0 1px #ff3347;opacity:.7}}
+.lampt{font-size:11px;margin-left:4px;color:var(--mut)}
+.blegend b{font-size:12px;align-self:center}.blegend .lg2{border:0;padding:0 6px 0 0;font-weight:400}
+.blegend span.lamp,.bkpi span.lamp{padding:0!important;border-radius:50%!important;border:1px solid rgba(0,0,0,.35)!important;width:14px;height:14px}
 </style>
 <main class="band" id="main" style="padding-top:20px"></main>
 <p class="band hint" style="padding-top:0">資料存在這台電腦的瀏覽器裡。換電腦或給同事用，請到「設定與備份」匯出 JSON 再匯入。範例案件 A-100-001-01 的時間為假設，請改成實際紀錄。</p>
@@ -1014,22 +1024,24 @@ function boardReal(){
   out[st].push({id:c.id,no:(st==='ECR'?c.ecr:c.ecn||c.ecr)||'（未填單號）',pn:c.oldPn||'',name:c.name||'',urgent:c.urgent,cells,k,m:cells.length})}));
  return out;
 }
+const LAMP={ok:['g','結案'],run:['y','進行中'],over:['r','逾期'],hold:['b','Hold 暫停中']};
+const lamp=k=>{const [c,l]=LAMP[k];return `<span class="lamp ${c}" title="${l}"></span><small class="lampt">${l}</small>`};
 const BST={ok:['完成','bk-ok'],late:['延誤完成','bk-late'],over:['延誤中','bk-over'],run:['進行中','bk-run'],hold:['Hold','bk-hold'],wait:['未輪到','bk-wait']};
 function viewBoard(){
  const mode=ui.bmode||'demo',B=mode==='demo'?boardDemo():boardReal();
  const cnt=(L,s)=>L.reduce((a,x)=>a+x.cells.filter(c=>c.s===s).length,0);
  const caseSt=x=>x.cells.some(c=>c.s==='hold')?'hold':x.cells.some(c=>c.s==='over')?'over':x.k>=x.m?'ok':'run';
  const kpi=(st,L)=>{const n=L.length,h=L.filter(x=>caseSt(x)==='hold').length,o=L.filter(x=>caseSt(x)==='over').length,d=L.filter(x=>caseSt(x)==='ok').length;
-  return `<div class="bkpi"><b>${st}</b><span class="bk-run">${st==='ECN'?'Hold／進行':'進行中'} <em>${n-d}</em></span><span class="bk-over">延誤中 <em>${o}</em></span>${st==='ECN'?`<span class="bk-hold">Hold <em>${h}</em></span>`:''}<span class="bk-ok">已完成 <em>${d}</em></span><span>共 <em>${n}</em> 案</span></div>`};
+  return `<div class="bkpi"><b>${st}</b><span class="bk-run">${lamp('run')} <em>${L.filter(x=>caseSt(x)==='run').length}</em></span><span class="bk-over">${lamp('over')} <em>${o}</em></span><span class="bk-hold">${lamp('hold')} <em>${h}</em></span><span class="bk-ok">${lamp('ok')} <em>${d}</em></span><span>共 <em>${n}</em> 案</span></div>`};
  const tbl=(st,L)=>{const max=Math.max(4,...L.map(x=>x.m));
   return `<h2 class="bh2">${st==='ECR'?'ECR 工程變更申請單':'ECN 工程變更通知單'}　<small>${L.length} 案</small></h2>${kpi(st,L)}
-  <div class="scroll"><table class="btbl"><thead><tr><th>#</th><th>單號</th><th>料號</th><th>品名</th><th>進度</th>${Array.from({length:max},(_,j)=>`<th class="bc">${j+1}</th>`).join('')}</tr></thead><tbody>
-  ${L.map((x,i)=>`<tr><td class="n">${i+1}</td><td>${x.id?`<button class="sm linkb" data-act="open" data-id="${x.id}" title="開啟案件">${esc(x.no)}</button>`:`<b>${esc(x.no)}</b>`}${x.urgent?' <span class="tag u">急件</span>':''}</td><td>${esc(x.pn)}</td><td>${esc(x.name)}</td><td class="bprog"><span class="bbar"><i style="width:${Math.round(x.k/x.m*100)}%"></i></span>${x.k}/${x.m}</td>
+  <div class="scroll"><table class="btbl"><thead><tr><th>#</th><th class="lampc">燈號</th><th>單號</th><th>料號</th><th>品名</th><th>進度</th>${Array.from({length:max},(_,j)=>`<th class="bc">${j+1}</th>`).join('')}</tr></thead><tbody>
+  ${L.map((x,i)=>`<tr><td class="n">${i+1}</td><td class="lampc">${lamp(caseSt(x))}</td><td>${x.id?`<button class="sm linkb" data-act="open" data-id="${x.id}" title="開啟案件">${esc(x.no)}</button>`:`<b>${esc(x.no)}</b>`}${x.urgent?' <span class="tag u">急件</span>':''}</td><td>${esc(x.pn)}</td><td>${esc(x.name)}</td><td class="bprog"><span class="bbar"><i style="width:${Math.round(x.k/x.m*100)}%"></i></span>${x.k}/${x.m}</td>
   ${Array.from({length:max},(_,j)=>{const c=x.cells[j];if(!c)return '<td class="bcell bk-none"></td>';const [lab,cls]=BST[c.s];return `<td class="bcell ${cls}" title="${j+1}. ${esc(c.d)}：${lab}${c.t?' '+esc(fmt(c.t)):''}"><b>${esc(c.d)}</b><small>${c.s==='wait'?'':lab}${c.t&&c.s!=='wait'?' '+esc(fmt(c.t).slice(5,10)):''}</small></td>`}).join('')}</tr>`).join('')}
   </tbody></table></div>`};
  return `<div class="sec"><h2>ECR／ECN 總表追蹤</h2><div class="seg"><button data-act="bmode" data-m="demo" aria-pressed="${mode==='demo'}">示範資料（ECR 15 案／ECN 8 案）</button><button data-act="bmode" data-m="real" aria-pressed="${mode==='real'}">實際案件</button></div></div>
  <p class="hint">每列一個案件，會簽部門依順序橫向展開（1、2、3…）。${mode==='demo'?'目前顯示的是<b>示範資料</b>，不會存進系統。':'點單號可開啟該案件。'}</p>
- <div class="blegend">${Object.values(BST).map(([l,c])=>`<span class="${c}">${l}</span>`).join('')}</div>
+ <div class="blegend"><b>燈號：</b>${Object.keys(LAMP).map(k=>`<span class="lg2">${lamp(k)}</span>`).join('')}<b style="margin-left:10px">部門格：</b>${Object.values(BST).map(([l,c])=>`<span class="${c}">${l}</span>`).join('')}</div>
  ${tbl('ECR',B.ECR)}${tbl('ECN',B.ECN)}`;
 }
 
