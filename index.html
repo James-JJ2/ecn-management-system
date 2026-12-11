@@ -279,6 +279,9 @@ td.xag{padding:3px 5px;vertical-align:top;width:150px}
 .xtot-se div+div{border-top:1px solid var(--line)}
 .xtot-left{border:1px solid currentColor;border-radius:4px;margin:2px 4px;padding:0 4px;font-size:12px;color:#1b7f3b}.xtot-left small{color:var(--mut);margin-right:4px}
 .xtot-left b.left{color:#1b7f3b}.xtot-left b.over{color:var(--red)}
+.latest{background:#cfcfcf!important;color:#111!important;border-radius:3px;padding:0 4px;box-shadow:0 0 0 1px #8a8a8a}
+input.latest{background:#cfcfcf!important}
+.xtot-se span.latest{white-space:nowrap;display:inline-block}.xtot-se small{display:block;margin:0}
 </style>
 <main class="band" id="main" style="padding-top:20px"></main>
 <p class="band hint" style="padding-top:0">資料存在這台電腦的瀏覽器裡。換電腦或給同事用，請到「設定與備份」匯出 JSON 再匯入。範例案件 A-100-001-01 的時間為假設，請改成實際紀錄。</p>
@@ -981,9 +984,9 @@ function xResp(c,r,P){
  const e=sEval(c,r),act=c.urgent?'u':'n';
  const hr=(k,l)=>`<span class="cr ${act===k?'on':''}"><b>${l}</b>${hrsInput(P+'.'+k+'h',r[k+'h'],l+'小時')}<small>h→${r.start?esc(fmt(toLocal(k==='n'?e.dueN:e.dueU)).slice(5)):'—'}</small></span>`;
  return `<div class="xresp2"><span class="cr"><b>①起始</b><input type="datetime-local" data-path="${P}.start" value="${esc(r.start)}"><button class="sm" data-act="now" data-path="${P}.start">現在</button></span>
- <span class="cr"><b>②應結束</b><em class="due">${e.due?esc(fmt(toLocal(e.due))):'—'}</em></span>
+ <span class="cr"><b>②應結束</b><em class="due ${LATEST.get(r)==='due'?'latest':''}" ${LATEST.get(r)==='due'?'title="本部門最晚的結束時間"':''}>${e.due?esc(fmt(toLocal(e.due))):'—'}</em></span>
  <span class="cr"><b>③預計</b></span>${hr('n','一般')}${hr('u','急件')}
- <span class="cr"><b>完成</b><input type="datetime-local" data-path="${P}.end" value="${esc(r.end)}"><button class="sm" data-act="now" data-path="${P}.end">現在</button>${badge(e.status)}</span>
+ <span class="cr"><b>完成</b><input type="datetime-local" class="${LATEST.get(r)==='end'?'latest':''}" data-path="${P}.end" value="${esc(r.end)}"><button class="sm" data-act="now" data-path="${P}.end">現在</button>${badge(e.status)}</span>
  <span class="cr"><button class="sm pri" data-act="remind" data-p="${P}">🔔 催簽${r.rem.length?' ('+r.rem.length+')':''}</button></span></div>`;
 }
 function dh24(h){h=Math.max(0,+h||0);const d=Math.floor(h/24),r=Math.round((h-d*24)*10)/10;return d+' 天 '+r+' 小時'}
@@ -1009,11 +1012,13 @@ function xFieldInline([k,l,t,o],r,P){
  else body=`<input class="xin" data-path="${p}" value="${esc(v||'')}" style="width:150px">`;
  return `<span class="xf"><span class="xlab">${esc(l)}：</span>${body}</span>`;
 }
+const LATEST=new Map();
 function deptCalc(r,c){
  const all=[r],nS=(r.subs||[]).length;let nG=0;(r.subs||[]).forEach(s=>{all.push(s);(s.subs||[]).forEach(g=>{all.push(g);nG++})});
- let lo=null,hi=null,open=0,est=false;
- all.forEach(x=>{if(!x.start)return;const a=new Date(x.start);let b;if(x.end)b=new Date(x.end);else{open++;b=sEval(c,x).due||a}if(!lo||a<lo)lo=a;if(!hi||b>hi){hi=b;est=!x.end}});
- return{lo:lo?toLocal(lo):'',hi:hi?toLocal(hi):'',est,open,nS,nG,n:all.length,sig:all.map(x=>(x.start||'')+'|'+(x.end||'')+'|'+x.nh+'|'+x.uh).join(';')+'|'+(c.urgent?1:0)};
+ let lo=null,hi=null,open=0,est=false,win=null,wf='due';
+ all.forEach(x=>{if(!x.start)return;const a=new Date(x.start),du=sEval(c,x).due||a,en=x.end?new Date(x.end):null;if(!x.end)open++;const late=en&&en>du,b=late?en:du;if(!lo||a<lo)lo=a;if(!hi||b>hi){hi=b;est=!late;win=x;wf=late?'end':'due'}});
+ LATEST.clear();if(win)LATEST.set(win,wf);
+ return{lo:lo?toLocal(lo):'',hi:hi?toLocal(hi):'',est,wf,open,nS,nG,n:all.length,sig:all.map(x=>(x.start||'')+'|'+(x.end||'')+'|'+x.nh+'|'+x.uh).join(';')+'|'+(c.urgent?1:0)};
 }
 function deptTotal(c,r,P){
  const live=deptCalc(r,c),t=r.tot&&r.tot.est!=null?r.tot:null,v=t||live,dirty=t&&t.sig!==live.sig;
@@ -1021,7 +1026,7 @@ function deptTotal(c,r,P){
  const lb=!v.lo?'<b>—</b>':!live.open?'<b class="left">已全部完成</b>':left>=0?`<b class="left">${dh24(left)}</b>`:`<b class="over">逾期 ${dh24(-left)}</b>`;
  return `<div class="xtot ${dirty?'dirty':''}" title="開始＝主／子／孫簽核中最早的起始時間；結束＝最晚的完成時間（未完成的用應結束時間）；共＝開始到結束；剩餘＝現在到結束。24 小時算 1 天">
  <div class="xtot-h">總共工作時間</div>
- <div class="xtot-se">${v.lo?`<div><small>開始</small>${esc(fmt(v.lo))}</div><div><small>${v.est?'預計結束':'結束'}</small>${esc(fmt(v.hi))}</div>`:'<div>尚未開始</div>'}</div>
+ <div class="xtot-se">${v.lo?`<div><small>開始</small>${esc(fmt(v.lo))}</div><div><small>${v.est?'最晚應結束':'最晚完成'}</small><span class="latest">${esc(fmt(v.hi))}</span></div>`:'<div>尚未開始</div>'}</div>
  <div class="xtot-v">${v.lo?'共 '+dh24(tot):'—'}</div>
  <div class="xtot-left"><small>剩餘</small>${lb}</div>
  <div class="xtot-s">主1・子${v.nS}・孫${v.nG}${t&&!dirty?`・確認 ${esc(fmt(t.at).slice(5,10))}`:''}</div>
@@ -1029,6 +1034,7 @@ function deptTotal(c,r,P){
 }
 function deptConfirm(P){return `<button class="xok" data-act="deptok" data-p="${P}" title="確認更新：確認新增的子簽核／孫簽核，重新計算總共工作時間與起訖"><span class="xok-i">✓</span>更新</button>`}
 function xDept(c,i,st,d,ecr){ecr=true;
+ deptCalc(srec(c,st,d),c);
  const r=srec(c,st,d),P=`cases.${i}.sign.${st}.${d}`;const fs=(SF[st]||{})[d]||[];
  const cols=ecr?6:7,dk=Math.max(0,SIGN_DEPTS.indexOf(d))%9;
  const agree=`<label class="xo"><input type="radio" name="${esc(P)}.agree" data-path="${P}.agree" value="同意" ${r.agree==='同意'?'checked':''}>是</label><label class="xo"><input type="radio" name="${esc(P)}.agree" data-path="${P}.agree" value="不同意" ${r.agree==='不同意'?'checked':''}>否</label>`;
