@@ -62,7 +62,7 @@ nav button[data-tab=admin],nav button[data-tab=admin][aria-selected=false]{--tc:
 nav button[data-tab=admin][aria-selected=true]{background:var(--tc);color:#fff}
 </style>
 <header>
-  <div><h1>設計變更管理系統<span class="verstamp" title="目前版本；若不是最新，請按 Ctrl+F5">v2026.12.11-1450 部門主管簽核</span></h1><p>依設計變更管制程序（0703）與設計管制程序（0702）建立 ｜ 關卡時限、負責單位皆可調整</p></div>
+  <div><h1>設計變更管理系統<span class="verstamp" title="目前版本；若不是最新，請按 Ctrl+F5">v2026.12.11-1500 總表開啟案件分頁</span></h1><p>依設計變更管制程序（0703）與設計管制程序（0702）建立 ｜ 關卡時限、負責單位皆可調整</p></div>
   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div id="clock" style="font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px"></div><button id="themeBtn" class="theme" aria-label="切換深色或淺色模式"></button></div>
 </header>
 <nav id="tabs" role="tablist"></nav>
@@ -339,6 +339,8 @@ th .colgrip{right:0}
 .mg-st{font-size:10.5px;text-align:center;color:var(--mut);font-weight:700}.mg-st.ok{color:#1b7f3b}.mg-st.no{color:var(--red)}
 .xform .mg-note{width:100%;font-size:11px;min-height:22px!important;margin-top:3px;padding:2px 4px}.mg-note::placeholder{color:#9a9a9a}
 .verstamp{font-size:11px;font-weight:600;color:var(--mut);margin-left:8px;vertical-align:middle;border:1px solid var(--line);border-radius:999px;padding:1px 8px;letter-spacing:0}
+.demobanner{background:light-dark(#fff4d6,#3a2e0e);border:1px solid #e0b400;border-radius:6px;padding:6px 12px;margin:6px 0;font-size:13px;font-weight:700}
+a.linkb{color:var(--ink);font-weight:800}
 </style>
 <main class="band" id="main" style="padding-top:20px"></main>
 <p class="band hint" style="padding-top:0">資料存在這台電腦的瀏覽器裡。換電腦或給同事用，請到「設定與備份」匯出 JSON 再匯入。範例案件 A-100-001-01 的時間為假設，請改成實際紀錄。</p>
@@ -421,7 +423,7 @@ let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.gates)S=defaults();
 let tab=(location.hash||'').slice(1)||'dash', cur=(S.cases[0]||{}).id, ui={fstat:'',fq:''};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{if(window.DEMOVIEW)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)};
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -1066,11 +1068,11 @@ function viewBoard(){
  const tbl=(st,L)=>{const max=Math.max(4,...L.map(x=>x.m));
   return `<h2 class="bh2">${st==='ECR'?'ECR 工程變更申請單':'ECN 工程變更通知單'}　<small>${L.length} 案</small></h2>${kpi(st,L)}
   <div class="scroll"><table class="btbl"><thead><tr><th>#</th><th class="lampc">燈號</th><th>單號</th><th>料號</th><th>品名</th><th>進度</th>${Array.from({length:max},(_,j)=>`<th class="bc">${j+1}</th>`).join('')}</tr></thead><tbody>
-  ${L.map((x,i)=>`<tr><td class="n">${i+1}</td><td class="lampc">${lamp(caseSt(x))}</td><td>${x.id?`<button class="sm linkb" data-act="open" data-id="${x.id}" title="開啟案件">${esc(x.no)}</button>`:`<b>${esc(x.no)}</b>`}${x.urgent?' <span class="tag u">急件</span>':''}</td><td>${esc(x.pn)}</td><td>${esc(x.name)}</td><td class="bprog"><span class="bbar"><i style="width:${Math.round(x.k/x.m*100)}%"></i></span>${x.k}/${x.m}</td>
+  ${L.map((x,i)=>`<tr><td class="n">${i+1}</td><td class="lampc">${lamp(caseSt(x))}</td><td><a class="linkb" href="${location.href.split('#')[0]}#case=${st}:${x.id?'id:'+encodeURIComponent(x.id):'demo:'+i}" target="_blank" rel="noopener" title="在新分頁開啟這張 ${st} 表單，查看各部門細節">${esc(x.no)} ↗</a>${x.urgent?' <span class="tag u">急件</span>':''}</td><td>${esc(x.pn)}</td><td>${esc(x.name)}</td><td class="bprog"><span class="bbar"><i style="width:${Math.round(x.k/x.m*100)}%"></i></span>${x.k}/${x.m}</td>
   ${Array.from({length:max},(_,j)=>{const c=x.cells[j];if(!c)return '<td class="bcell bk-none"></td>';const [lab,cls]=BST[c.s];return `<td class="bcell ${cls}" title="${j+1}. ${esc(c.d)}：${lab}${c.t?' '+esc(fmt(c.t)):''}"><b>${esc(c.d)}</b><small>${c.s==='wait'?'':lab}${c.t&&c.s!=='wait'?' '+esc(fmt(c.t).slice(5,10)):''}</small></td>`}).join('')}</tr>`).join('')}
   </tbody></table></div>`};
  return `<div class="sec"><h2>ECR／ECN 總表追蹤</h2><div class="seg"><button data-act="bmode" data-m="demo" aria-pressed="${mode==='demo'}">示範資料（ECR 15 案／ECN 8 案）</button><button data-act="bmode" data-m="real" aria-pressed="${mode==='real'}">實際案件</button></div></div>
- <p class="hint">每列一個案件，會簽部門依順序橫向展開（1、2、3…）。拖曳表頭欄位右緣可調整欄寬（雙擊還原）。${mode==='demo'?'目前顯示的是<b>示範資料</b>，不會存進系統。':'點單號可開啟該案件。'}</p>
+ <p class="hint">每列一個案件，會簽部門依順序橫向展開（1、2、3…）。拖曳表頭欄位右緣可調整欄寬（雙擊還原）。${mode==='demo'?'目前顯示的是<b>示範資料</b>，不會存進系統。點單號會在新分頁打開該案的示範表單，可看各部門細節。':'點單號會在新分頁開啟該案件的表單。'}</p>
  <div class="blegend"><b>燈號：</b>${Object.keys(LAMP).map(k=>`<span class="lg2">${lamp(k)}</span>`).join('')}<b style="margin-left:10px">部門格：</b>${Object.values(BST).map(([l,c])=>`<span class="${c}">${l}</span>`).join('')}</div>
  ${tbl('ECR',B.ECR)}${tbl('ECN',B.ECN)}`;
 }
@@ -1094,6 +1096,28 @@ function mgrCell(r,P,d){const m=r.mgr||{};
  <div class="mg-b"><button class="xab ${m.ok==='核准'?'on':''}" data-act="setmgr" data-p="${P}" data-v="核准"><i>✓</i>核准</button><button class="xab no ${m.ok==='退回'?'on':''}" data-act="setmgr" data-p="${P}" data-v="退回"><i>✕</i>退回</button></div>
  ${m.ok?`<div class="mg-st ${m.ok==='核准'?'ok':'no'}">${esc(m.ok)}${m.at?' '+esc(fmt(m.at).slice(5)):''}</div>`:'<div class="mg-st">待主管簽核</div>'}
  <textarea class="ag mg-note" rows="1" data-path="${P}.mgr.note" placeholder="主管意見">${esc(m.note||'')}</textarea>`;
+}
+function demoCase(st,i){
+ const row=boardDemo()[st][i];if(!row)return null;const now=Date.now(),L=ms=>toLocal(new Date(ms));
+ const PEOPLE={研發:['林工程師','陳課長'],業務:['張業務','黃經理'],工廠:['吳廠長','李組長'],採購:['周採購','許課長'],品保:['郭品保','謝課長'],PM:['蔡PM','洪協理'],生管:['鄭生管','曾課長'],管理:['何專員','蘇經理']};
+ const SUBN={研發:['圖面修改','試作驗證'],業務:['客戶確認','報價更新'],工廠:['治具評估','產線試產'],採購:['在途單清查','供應商通知'],品保:['檢驗規範更新','首件確認'],PM:['時程評估','成本試算'],生管:['排程調整','庫存盤點'],管理:['文件發行','ERP 更新']};
+ const sign={};const cs={id:'demo-'+st+'-'+i,demo:true,ecr:st==='ECR'?row.no:row.no.replace('ECN','ECR'),ecn:st==='ECN'?row.no:'',oldPn:row.pn,newPn:row.pn.replace(/-01$/,'-02'),name:row.name,urgent:row.urgent,stage:st,items:['規格變更'],reason:'（示範）'+row.name+'：客戶要求變更，需各部門評估影響。',content:'（示範）變更內容說明。',created:ymd(new Date(now-20*864e5)),sign:{[st]:sign},g:{}};
+ row.cells.forEach((c,j)=>{const ppl=PEOPLE[c.d]||['某某','主管'],base=new Date(c.t||now).getTime(),cf=S.signCfg.d[c.d]||{n:24,u:8};
+  const r={start:'',nh:cf.n,uh:cf.u,end:'',agree:'',signer:'',note:'',f:{},rem:[]};
+  if(c.s==='ok'||c.s==='late'){r.start=L(base);r.end=L(base+(c.s==='late'?96:20)*36e5);r.agree='同意';r.signer=ppl[0];r.mgr={name:ppl[1],ok:'核准',at:r.end};r.rem=[r.start];if(c.s==='late')r.note='資料補件延誤'}
+  else if(c.s==='run'){r.start=L(now-5*36e5);r.signer=ppl[0];r.rem=[r.start]}
+  else if(c.s==='over'){r.start=L(now-6*864e5);r.signer=ppl[0];r.rem=[r.start,L(now-3*864e5),L(now-864e5)];r.note='已催簽 2 次'}
+  else if(c.s==='hold'){r.start=L(now-4*864e5);r.signer=ppl[0];r.note='Hold：等待客戶回覆是否續行'}
+  if(c.s!=='wait'&&j>=row.k-1){const sn=SUBN[c.d]||['子項目A','子項目B'];const done=c.s==='ok'||c.s==='late';const s0=new Date(r.start).getTime();
+   r.subs=[{name:sn[0],signer:ppl[0],start:L(s0+2*36e5),nh:16,uh:8,end:done?L(s0+16*36e5):'',note:'',rem:[],subs:[{name:sn[0]+'－確認',signer:ppl[0],start:L(s0+3*36e5),nh:8,uh:4,end:done||c.s==='run'?L(s0+8*36e5):'',note:'',rem:[]},{name:sn[0]+'－回覆',signer:ppl[1],start:L(s0+9*36e5),nh:24,uh:8,end:done?L(s0+15*36e5):'',note:'',rem:[]}]},{name:sn[1],signer:ppl[1],start:L(s0+4*36e5),nh:48,uh:16,end:done?L(s0+18*36e5):'',note:'',rem:[]}]}
+  sign[c.d]=r});
+ return cs;
+}
+function openCaseFromHash(){
+ const m=/^#case=(ECR|ECN):(id|demo):(.+)$/.exec(location.hash);if(!m)return false;const st=m[1];
+ if(m[2]==='demo'){const c=demoCase(st,+m[3]);if(!c)return false;window.DEMOVIEW=true;S.cases=[c];cur=c.id}
+ else{const id=decodeURIComponent(m[3]);if(!S.cases.some(c=>c.id===id))return false;cur=id;const c=S.cases.find(x=>x.id===id);if(c.stage!==st)c.stage=st}
+ tab=st.toLowerCase();history.replaceState(null,'','#'+tab);document.title=(S.cases.find(x=>x.id===cur)||{}).ecr+'｜'+st+' 表單';return true;
 }
 /* ===== 工程變更申請單／通知單（表單版面） ===== */
 const FORM_DEF={
@@ -1174,6 +1198,7 @@ document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.
 function viewForm(st){
  if(!S.cases.length)return '<div class="empty">還沒有案件，請先到「案件追蹤」新增</div>';
  const c=S.cases.find(x=>x.id===cur)||S.cases[0];cur=c.id;const i=S.cases.indexOf(c),D=FORM_DEF[st],ecr=st==='ECR';
+ const demoBanner=window.DEMOVIEW?'<div class="demobanner">👁 示範案件預覽（從總表開啟）：可以操作看看，但不會存檔。關掉這個分頁即可回到總表。</div>':'';
  const P=f=>`cases.${i}.${f}`;const I=(f,type)=>`<input class="xin" ${type?`type="${type}"`:''} data-path="${P(f)}" value="${esc(c[f]||'')}">`;
  const L=(t,cs)=>`<td class="xlb" ${cs?`colspan="${cs}"`:''}>${t}</td>`,V=(h,cs)=>`<td class="xv" ${cs?`colspan="${cs}"`:''}>${h}</td>`;
  const items=CHG_ITEMS.map(x=>`<td class="xit"><div>${x}</div><input type="checkbox" data-path="${P('items')}" data-type="multi" value="${x}" ${(c.items||[]).includes(x)?'checked':''}></td>`).join('');
@@ -1198,7 +1223,7 @@ function viewForm(st){
  <tr class="sx-rev"><td colspan="6" class="xsec">審　議：</td><td class="xsec" style="text-align:center">是否同意變更</td><td class="xsec" style="text-align:center">部門主管簽核</td></tr>`;
  const depts=D.rows.map(d=>xDept(c,i,st,d,ecr)).join('')+(D.other.length?`<tr class="sx-rev"><td colspan="8" class="xsec">其他審議：</td></tr>`+D.other.map(d=>xDept(c,i,st,d,ecr)).join(''):'');
  const sign=`<tr class="xsg sx-sign">${D.sign.map(d=>`<td>${d==='總經理'?'總經理核准':esc(d)}</td>`).join('')}</tr><tr class="xsn sx-sign">${D.sign.map(d=>{if(d==='總經理')return `<td class="gmcell">${gmSummary(c,st,D)}</td>`;if(![...D.rows,...D.other].includes(d))return '<td class="xna">不需會簽</td>';const r=srec(c,st,d);return `<td><div class="sname">${esc(r.signer)||'&nbsp;'}</div><div class="sstat">${r.agree?esc(r.agree):''}${r.end?' '+esc(fmt(r.end).slice(5)):''}</div></td>`}).join('')}</tr>`;
- return `<div class="casebar"><label style="flex:0 0 auto;color:var(--mut);font-size:13px">案件</label><select data-ui-case style="flex:1 1 260px;width:auto">${S.cases.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc((x.ecr||'（未填單號）')+'｜'+(x.oldPn||'')+(x.urgent?'｜急件':''))}</option>`).join('')}</select><button data-act="formprint" data-st="${st}">🖨 列印此單</button><button data-act="formremindall" data-st="${st}">🔔 通知所有尚未開始的部門</button></div>
+ return demoBanner+`<div class="casebar"><label style="flex:0 0 auto;color:var(--mut);font-size:13px">案件</label><select data-ui-case style="flex:1 1 260px;width:auto">${S.cases.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc((x.ecr||'（未填單號）')+'｜'+(x.oldPn||'')+(x.urgent?'｜急件':''))}</option>`).join('')}</select><button data-act="formprint" data-st="${st}">🖨 列印此單</button><button data-act="formremindall" data-st="${st}">🔔 通知所有尚未開始的部門</button></div>
  <div class="xwrap" id="fsheet"><table class="xform"><colgroup>${'<col>'.repeat(8)}</colgroup><tbody>${head}${body}${depts}${sign}</tbody></table>
  <p class="hint">每個部門區塊的最後一格（淡灰底）是回應欄位。簽核列會自動帶入各部門的簽核人、是否同意與完成時間。</p></div>
  <datalist id="hrsList">${HRS_OPTS.map(h=>`<option value="${h}">`).join('')}</datalist>`;
@@ -1252,6 +1277,7 @@ document.addEventListener('click',e=>{
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){tab=h;render()}});
 const tick=()=>{const d=new Date();document.getElementById('clock').textContent='現在時間 '+ymd(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
 tick();setInterval(()=>{tick();if(!document.activeElement||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render()},60000);
+openCaseFromHash();
 if(!TABS.some(t=>t[0]===tab))tab='dash';
 render();
 }
