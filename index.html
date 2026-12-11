@@ -62,7 +62,7 @@ nav button[data-tab=admin],nav button[data-tab=admin][aria-selected=false]{--tc:
 nav button[data-tab=admin][aria-selected=true]{background:var(--tc);color:#fff}
 </style>
 <header>
-  <div><h1>設計變更管理系統<span class="verstamp" title="目前版本；若不是最新，請按 Ctrl+F5">v2026.12.11-1525 總表新案在上</span></h1><p>依設計變更管制程序（0703）與設計管制程序（0702）建立 ｜ 關卡時限、負責單位皆可調整</p></div>
+  <div><h1>設計變更管理系統<span class="verstamp" title="目前版本；若不是最新，請按 Ctrl+F5">v2026.12.11-1730 移除總覽看板</span></h1><p>依設計變更管制程序（0703）與設計管制程序（0702）建立 ｜ 關卡時限、負責單位皆可調整</p></div>
   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div id="clock" style="font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px"></div><button id="themeBtn" class="theme" aria-label="切換深色或淺色模式"></button></div>
 </header>
 <nav id="tabs" role="tablist"></nav>
@@ -432,7 +432,7 @@ function defaults(){
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.gates)S=defaults();
-let tab=(location.hash||'').slice(1)||'dash', cur=(S.cases[0]||{}).id, ui={fstat:'',fq:''};
+let tab=(location.hash||'').slice(1)||'board', cur=(S.cases[0]||{}).id, ui={fstat:'',fq:''};
 const save=()=>{if(window.DEMOVIEW)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)};
 const pad=n=>String(n).padStart(2,'0');
@@ -452,7 +452,7 @@ function ev(c,g){
 }
 const gatesOn=()=>S.gates.filter(g=>g.on);
 const badge=s=>`<span class="b b-${esc(s)}">${esc(s)}</span>`;
-const TABS=[['dash','總覽看板'],['board','ECR/ECN 總表追蹤'],['ecr','工程變更申請單'],['ecn','工程變更通知單'],['cases','關卡時間追蹤'],['gates','關卡與時限設定'],['matrix','現行會簽矩陣'],['sign','部門會簽'],['issues','問題與改善建議'],['setup','設定與備份'],['admin','管理者']];
+const TABS=[['board','ECR/ECN 總表追蹤'],['ecr','工程變更申請單'],['ecn','工程變更通知單'],['cases','關卡時間追蹤'],['gates','關卡與時限設定'],['matrix','現行會簽矩陣'],['sign','部門會簽'],['issues','問題與改善建議'],['setup','設定與備份'],['admin','管理者']];
 
 function renderTabs(){const i=TABS.findIndex(t=>t[0]===tab),pv=TABS[(i-1+TABS.length)%TABS.length],nx=TABS[(i+1)%TABS.length];document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')+`<span class="pgnav"><button data-tab="${pv[0]}" class="pg" title="回上一頁：${pv[1]}">← 上一頁</button><button data-tab="${nx[0]}" class="pg" title="下一頁：${nx[1]}">下一頁 →</button></span>`}
 
@@ -1317,7 +1317,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t
 const tick=()=>{const d=new Date();document.getElementById('clock').textContent='現在時間 '+ymd(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
 tick();setInterval(()=>{tick();if(!document.activeElement||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render()},60000);
 openCaseFromHash();
-if(!TABS.some(t=>t[0]===tab))tab='dash';
+if(!TABS.some(t=>t[0]===tab))tab='board';
 render();
 }
 </script>
