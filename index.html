@@ -62,7 +62,7 @@ nav button[data-tab=admin],nav button[data-tab=admin][aria-selected=false]{--tc:
 nav button[data-tab=admin][aria-selected=true]{background:var(--tc);color:#fff}
 </style>
 <header>
-  <div><h1>設計變更管理系統<span class="verstamp" title="目前版本；若不是最新，請按 Ctrl+F5">v2026.12.11-1500 總表開啟案件分頁</span></h1><p>依設計變更管制程序（0703）與設計管制程序（0702）建立 ｜ 關卡時限、負責單位皆可調整</p></div>
+  <div><h1>設計變更管理系統<span class="verstamp" title="目前版本；若不是最新，請按 Ctrl+F5">v2026.12.11-1500 總表開啟案件・螺絲卡扣示範題目</span></h1><p>依設計變更管制程序（0703）與設計管制程序（0702）建立 ｜ 關卡時限、負責單位皆可調整</p></div>
   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div id="clock" style="font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px"></div><button id="themeBtn" class="theme" aria-label="切換深色或淺色模式"></button></div>
 </header>
 <nav id="tabs" role="tablist"></nav>
@@ -1039,12 +1039,12 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset
 function boardDemo(){
  let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
  const ECRD=['研發','業務','工廠','採購','品保','PM','生管','管理'],ECND=['研發','採購','品保','工廠','管理','生管'];
- const NAMES=['外殼改模','PCB 改版','螺絲規格變更','包材更新','標籤改版','線材替代料','散熱片加厚','按鍵手感調整','面板印刷變更','電池供應商切換','治具改善','鋁件表處變更','彈片材質變更','把手加長','鍍層替代'];
+ const TOPIC={ECR:[["提拔螺絲 M3 長度 8→10mm", "客戶新機箱側板加厚 1.5mm，原長度鎖附牙數不足", "螺絲總長由 8.0mm 改為 10.0mm，牙長同步加長，其餘尺寸不變", "PS-M3-080-NI"], ["快拆卡扣寬度 6.0→6.5mm", "AI 伺服器導軌改版，卡槽寬度加大，原卡扣晃動", "卡扣本體寬度 6.0→6.5mm，公差 ±0.05，模具需修改", "QC-060-PA66"], ["提拔螺絲頭部顏色 黑→藍", "客戶要求熱插拔區識別色統一為藍色", "塑膠頭顏色由黑色改為 Pantone 2935C 藍，材質不變", "PS-M3-100-BK"], ["中間套筒外徑 4.2→4.0mm", "供應商套筒外徑偏大，組裝卡死不良率 3.2%", "套筒外徑 Ø4.2 改 Ø4.0，內徑不變，更換供應商模具", "SL-042-SUS"], ["彈簧線徑 0.5→0.6mm", "提拔回彈力不足，客戶反應拔出後無法自動彈回", "彈簧線徑 0.5→0.6mm，自由長不變，回彈力需 ≥ 8N", "SP-050-SWP"], ["螺絲牙距 M3x0.5 → M3x0.35 細牙", "客戶薄板改用細牙鉚帽，原粗牙無法搭配", "牙規改 M3x0.35，牙長與頭部尺寸不變", "SC-M3-060-ZN"], ["材質 碳鋼→SUS304 不鏽鋼", "海外資料中心高濕環境，客戶要求防鏽等級提升", "螺桿材質由 SWCH18A 改 SUS304，取消電鍍", "PS-M4-120-ZN"], ["表面處理 鍍鋅→黑鎳", "客戶外觀件要求黑色且耐鹽霧 72hr", "表處由三價鉻鍍鋅改黑鎳，鹽霧測試 72hr", "SC-M2-040-ZN"], ["提拔頭寬度 9.0→10.5mm", "客戶回饋戴手套操作不易，要求加大施力面", "塑膠頭外徑 9.0→10.5mm，頂部加止滑紋", "PS-M3-080-BK"], ["快扣卡勾角度 30°→25°", "卡勾拆卸力過大，維修時易斷裂", "卡勾導入角 30° 改 25°，拆卸力目標 15~20N", "QC-045-POM"], ["卡扣材質 PA66→PA66+GF30", "高溫測試 85°C 下卡扣變形", "材質改 PA66 加 30% 玻纖，顏色維持黑色", "QC-060-PA66"], ["螺絲頭型 盤頭→沉頭", "客戶面板改平面設計，螺絲頭不可凸出", "頭型由盤頭改 90° 沉頭，十字槽改 Torx T8", "SC-M3-080-PH"], ["套筒長度 5.0→5.5mm", "供應商零件長度不足，鉚合後鬆脫", "套筒長度 5.0→5.5mm，並更換第二供應商", "SL-050-BRS"], ["提拔螺絲加尼龍防鬆塗層", "震動測試後螺絲鬆退", "牙部加尼龍藍色防鬆塗層（Nylok）長 3mm", "PS-M3-100-NI"], ["快拆把手顏色 灰→紅（警示）", "客戶要求 GPU 模組快拆件改為紅色警示", "把手顏色改紅 RAL3020，材質不變", "QH-120-PC"]],ECN:[["通知：中間套筒供應商切換", "原供應商套筒尺寸不穩定", "套筒改由第二供應商供料，尺寸依新版圖面", "SL-042-SUS"], ["通知：彈簧規格更新", "彈簧回彈力不足已完成驗證", "彈簧改新規格 0.6mm 線徑，舊品用完即切換", "SP-060-SWP"], ["通知：提拔螺絲長度新版發行", "ECR 已核准螺絲加長", "新料號 PS-M3-100 發行，舊料號停購", "PS-M3-100-NI"], ["通知：卡扣寬度圖面更新", "導軌改版配合", "卡扣新版圖面 Rev.C 生效", "QC-065-PA66"], ["通知：表面處理改黑鎳", "客戶外觀需求", "電鍍廠改黑鎳製程，首批需全檢", "SC-M2-040-BN"], ["通知：螺絲材質改不鏽鋼", "防鏽需求", "材質改 SUS304，BOM 與 ERP 料號同步更新", "PS-M4-120-SS"], ["通知：快扣卡勾角度修模", "拆卸力改善", "模具修改完成，試模 OK 後量產", "QC-045-POM"], ["通知：提拔頭寬度加大", "操作性改善", "塑膠頭新模 10.5mm 生效，包材標籤同步更新", "PS-M3-080-BK"]]};
  const mk=(st,n,pre,depts,hold)=>Array.from({length:n},(_,i)=>{
   const m=Math.max(4,Math.min(depts.length,4+Math.floor(rnd()*(depts.length-3))));const ds=depts.slice(0,m);
   const k=Math.min(m,Math.floor(rnd()*(m+1)));const start=new Date(2026,10,3+i*2,9,0);
   const cells=ds.map((d,j)=>{let s='wait';if(j<k)s=rnd()<.22?'late':'ok';else if(j===k)s=hold&&rnd()<.45?'hold':(rnd()<.4?'over':'run');const t=new Date(start.getTime()+j*1.6*864e5);return{d,s,t:j<=k?toLocal(t):''}});
-  return{no:`${st}-示範-${String(i+1).padStart(3,'0')}`,pn:`${String.fromCharCode(65+i%6)}-${300+i*7}-${String(10+i*3).padStart(3,'0')}-01`,name:NAMES[(i+(st==='ECN'?5:0))%NAMES.length],urgent:rnd()<.3,cells,k,m}
+  const T=TOPIC[st][i%TOPIC[st].length];return{no:`${st}-示範-${String(i+1).padStart(3,'0')}`,pn:T[3],name:T[0],reason:T[1],content:T[2],urgent:rnd()<.3,cells,k,m}
  });
  return{ECR:mk('ECR',15,'ECR',ECRD,false),ECN:mk('ECN',8,'ECN',ECND,true)};
 }
@@ -1101,7 +1101,7 @@ function demoCase(st,i){
  const row=boardDemo()[st][i];if(!row)return null;const now=Date.now(),L=ms=>toLocal(new Date(ms));
  const PEOPLE={研發:['林工程師','陳課長'],業務:['張業務','黃經理'],工廠:['吳廠長','李組長'],採購:['周採購','許課長'],品保:['郭品保','謝課長'],PM:['蔡PM','洪協理'],生管:['鄭生管','曾課長'],管理:['何專員','蘇經理']};
  const SUBN={研發:['圖面修改','試作驗證'],業務:['客戶確認','報價更新'],工廠:['治具評估','產線試產'],採購:['在途單清查','供應商通知'],品保:['檢驗規範更新','首件確認'],PM:['時程評估','成本試算'],生管:['排程調整','庫存盤點'],管理:['文件發行','ERP 更新']};
- const sign={};const cs={id:'demo-'+st+'-'+i,demo:true,ecr:st==='ECR'?row.no:row.no.replace('ECN','ECR'),ecn:st==='ECN'?row.no:'',oldPn:row.pn,newPn:row.pn.replace(/-01$/,'-02'),name:row.name,urgent:row.urgent,stage:st,items:['規格變更'],reason:'（示範）'+row.name+'：客戶要求變更，需各部門評估影響。',content:'（示範）變更內容說明。',created:ymd(new Date(now-20*864e5)),sign:{[st]:sign},g:{}};
+ const sign={};const cs={id:'demo-'+st+'-'+i,demo:true,ecr:st==='ECR'?row.no:row.no.replace('ECN','ECR'),ecn:st==='ECN'?row.no:'',oldPn:row.pn,newPn:row.pn+'-R1',name:row.name,urgent:row.urgent,stage:st,items:/顏色|頭型|材質|表面/.test(row.name)?['規格變更','材料變更']:['規格變更'],reason:row.reason,content:row.content,verB:'A',verA:'B',applyDept:'研發',applicant:'林工程師',created:ymd(new Date(now-20*864e5)),sign:{[st]:sign},g:{}};
  row.cells.forEach((c,j)=>{const ppl=PEOPLE[c.d]||['某某','主管'],base=new Date(c.t||now).getTime(),cf=S.signCfg.d[c.d]||{n:24,u:8};
   const r={start:'',nh:cf.n,uh:cf.u,end:'',agree:'',signer:'',note:'',f:{},rem:[]};
   if(c.s==='ok'||c.s==='late'){r.start=L(base);r.end=L(base+(c.s==='late'?96:20)*36e5);r.agree='同意';r.signer=ppl[0];r.mgr={name:ppl[1],ok:'核准',at:r.end};r.rem=[r.start];if(c.s==='late')r.note='資料補件延誤'}
