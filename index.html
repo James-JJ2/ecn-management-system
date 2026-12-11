@@ -212,6 +212,8 @@ td.xsubs{padding:4px 8px 6px;background:color-mix(in srgb,var(--dbg) 45%,var(--b
 .xsubtag{font-weight:800;font-size:13px}
 .xsub .xresp2{margin:0}
 .xdel{font-size:12px;padding:2px 8px;min-height:0;margin-left:auto}
+.xgadd{margin:4px 0 0 14px}.xadd2{margin:0}
+.xsub.lv2{margin:4px 0 4px 26px;border-left-style:dashed;background:color-mix(in srgb,var(--dbg) 12%,var(--bg))}
 </style>
 <main class="band" id="main" style="padding-top:20px"></main>
 <p class="band hint" style="padding-top:0">資料存在這台電腦的瀏覽器裡。換電腦或給同事用，請到「設定與備份」匯出 JSON 再匯入。範例案件 A-100-001-01 的時間為假設，請改成實際紀錄。</p>
@@ -499,7 +501,7 @@ function caseHead(c){return{id:c.id,ecr:c.ecr,ecn:c.ecn||'',oldPn:c.oldPn,newPn:
 function signLink(c,st,d){const r=srec(c,st,d);return S.signCfg.url.split('#')[0]+'#sign='+b64e({c:caseHead(c),st,d,r:{start:r.start,nh:r.nh,uh:r.uh},cfg:{ws:S.signCfg.ws,we:S.signCfg.we,bs:S.signCfg.bs,be:S.signCfg.be,hol:S.holidays},to:S.signCfg.reply})}
 function remindText(c,st,d,sub){
  const r=sub||srec(c,st,d),e=sEval(c,r);
- return `【設變${r.rem.length>1?'催簽':'會簽通知'}】${c.urgent?'急件':'一般件'}\n案件號碼：${c.ecr||'（未填）'}${c.ecn?' ／ ECN：'+c.ecn:''}\n料號：${c.oldPn||''} → ${c.newPn||''}\n會簽部門：${d}${sub?'／子簽核：'+(sub.name||'（未命名）')+(sub.signer?'（'+sub.signer+'）':''):''}（${st} 審議）\n起始時間：${fmt(r.start)}\n應完成時間：${fmt(toLocal(e.due))}（${c.urgent?'急件':'一般件'} ${e.h} 工作小時）\n目前狀態：${e.status}\n請點下面連結填寫並回覆簽核：\n${signLink(c,st,d)}`;
+ return `【設變${r.rem.length>1?'催簽':'會簽通知'}】${c.urgent?'急件':'一般件'}\n案件號碼：${c.ecr||'（未填）'}${c.ecn?' ／ ECN：'+c.ecn:''}\n料號：${c.oldPn||''} → ${c.newPn||''}\n會簽部門：${d}${sub?(sub._lbl&&sub._lbl.includes('／')?'／孫簽核：':'／子簽核：')+(sub._lbl||sub.name||'（未命名）')+(sub.signer?'（'+sub.signer+'）':''):''}（${st} 審議）\n起始時間：${fmt(r.start)}\n應完成時間：${fmt(toLocal(e.due))}（${c.urgent?'急件':'一般件'} ${e.h} 工作小時）\n目前狀態：${e.status}\n請點下面連結填寫並回覆簽核：\n${signLink(c,st,d)}`;
 }
 function hrsInput(path,v,lbl){return `<input type="number" min="0" step="0.5" list="hrsList" data-path="${path}" data-type="num" value="${v??''}" aria-label="${lbl}" style="width:110px">`}
 function fieldHTML(st,d,r,P,ro){
@@ -590,12 +592,12 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;if(!a)return;
  const recOf=P=>{const k=P.split('.');return{c:S.cases[+k[1]],st:k[3],d:k[4],r:getPath(P)||srec(S.cases[+k[1]],k[3],k[4])}};
  if(a==='sdept'){ui.sdept=b.dataset.d;tab='sign';history.replaceState(null,'','#sign');render();e.stopImmediatePropagation();return}
- if(a==='addsub'){const {c,st,d}=recOf(b.dataset.p);const r=srec(c,st,d);(r.subs=r.subs||[]).push({name:'',signer:'',start:'',nh:r.nh,uh:r.uh,end:'',note:'',rem:[]});save();render();toast(d+' 已新增子簽核');e.stopImmediatePropagation();return}
- if(a==='delsub'){const {c,st,d}=recOf(b.dataset.p);const r=srec(c,st,d),k=+b.dataset.k,s=(r.subs||[])[k];if(s&&confirm(`刪除 ${d} 的子簽核「${s.name||'未命名'}」？`)){r.subs.splice(k,1);save();render();toast('已刪除子簽核')}e.stopImmediatePropagation();return}
- if(a==='remind'&&b.dataset.p.includes('.subs.')){const P=b.dataset.p,k=P.split('.');const c=S.cases[+k[1]],st=k[3],d=k[4],s=getPath(P);
+ if(a==='addsub'){const P=b.dataset.p,nest=P.includes('.subs.');const {c,st,d}=recOf(P.split('.subs.')[0]);const r=nest?getPath(P):srec(c,st,d);(r.subs=r.subs||[]).push({name:'',signer:'',start:'',nh:r.nh,uh:r.uh,end:'',note:'',rem:[]});save();render();toast(d+(nest?' 已新增孫簽核':' 已新增子簽核'));e.stopImmediatePropagation();return}
+ if(a==='delsub'){const P=b.dataset.p,nest=P.includes('.subs.');const {c,st,d}=recOf(P.split('.subs.')[0]);const r=nest?getPath(P):srec(c,st,d),k=+b.dataset.k,s=(r.subs||[])[k];if(s&&confirm(`刪除 ${d} 的${nest?'孫':'子'}簽核「${s.name||'未命名'}」${(s.subs||[]).length?`（連同底下 ${s.subs.length} 個孫簽核）`:''}？`)){r.subs.splice(k,1);save();render();toast(nest?'已刪除孫簽核':'已刪除子簽核')}e.stopImmediatePropagation();return}
+ if(a==='remind'&&b.dataset.p.includes('.subs.')){const P=b.dataset.p,k=P.split('.');const c=S.cases[+k[1]],st=k[3],d=k[4],s=getPath(P);const pr=P.split('.subs.').length>2?getPath(P.replace(/\.subs\.\d+$/,'')):null;s._lbl=(pr?(pr.name||'子簽核')+'／':'')+(s.name||'子簽核');
   if(!s.start)s.start=nowLocal();(s.rem=s.rem||[]).push(nowLocal());save();render();
   const txt=remindText(c,st,d,s),mail=S.signCfg.d[d]&&S.signCfg.d[d].mail;
-  showDlg(`${s.rem.length>1?'催簽':'會簽通知'}：${d}／${s.name||'子簽核'}`,txt,'mailto:'+encodeURIComponent(mail||'')+'?subject='+encodeURIComponent(`【設變${s.rem.length>1?'催簽':'會簽'}】${c.ecr||''} ${c.oldPn||''} ${d}／${s.name||'子簽核'}`)+'&body='+encodeURIComponent(txt));
+  showDlg(`${s.rem.length>1?'催簽':'會簽通知'}：${d}／${s._lbl}`,txt,'mailto:'+encodeURIComponent(mail||'')+'?subject='+encodeURIComponent(`【設變${s.rem.length>1?'催簽':'會簽'}】${c.ecr||''} ${c.oldPn||''} ${d}／${s._lbl}`)+'&body='+encodeURIComponent(txt));
   e.stopImmediatePropagation();return}
  if(a==='remind'||a==='copylink'){const {c,st,d}=recOf(b.dataset.p);const r=srec(c,st,d);
   if(a==='copylink'){showDlg(d+' 會簽連結',signLink(c,st,d));e.stopImmediatePropagation();return}
@@ -631,7 +633,7 @@ function workHours(a,b){
  for(let k=0;k<3000&&t<=b;k++){if(isWork(t)){sg.forEach(([s,e])=>{const s0=new Date(t.getFullYear(),t.getMonth(),t.getDate(),0,s),e0=new Date(t.getFullYear(),t.getMonth(),t.getDate(),0,e);const x=Math.max(s0,a),y=Math.min(e0,b);if(y>x)min+=(y-x)/6e4})}t=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1)}
  return Math.round(min/6)/10;
 }
-function signRows(){const out=[];S.cases.forEach(c=>Object.entries(c.sign||{}).forEach(([st,o])=>Object.entries(o||{}).forEach(([d,r])=>{if(!r||!r.start)return;const e=sEval(c,r);out.push({c,st,d,r,e,used:workHours(new Date(r.start),r.end?new Date(r.end):new Date()),plan:+(c.urgent?r.uh:r.nh)||0})})));S.cases.forEach(c=>Object.entries(c.sign||{}).forEach(([st,o])=>Object.entries(o||{}).forEach(([d,r])=>(r&&r.subs||[]).forEach(s=>{if(!s.start)return;out.push({c,st,d,r:s,sub:s.name||'子簽核',e:sEval(c,s),used:workHours(new Date(s.start),s.end?new Date(s.end):new Date()),plan:+(c.urgent?s.uh:s.nh)||0})}))));return out}
+function signRows(){const out=[];S.cases.forEach(c=>Object.entries(c.sign||{}).forEach(([st,o])=>Object.entries(o||{}).forEach(([d,r])=>{if(!r||!r.start)return;const e=sEval(c,r);out.push({c,st,d,r,e,used:workHours(new Date(r.start),r.end?new Date(r.end):new Date()),plan:+(c.urgent?r.uh:r.nh)||0})})));S.cases.forEach(c=>Object.entries(c.sign||{}).forEach(([st,o])=>Object.entries(o||{}).forEach(([d,r])=>(r&&r.subs||[]).flatMap(s=>[[s,s.name||'子簽核'],...(s.subs||[]).map(g=>[g,(s.name||'子簽核')+'／'+(g.name||'孫簽核')])]).forEach(([s,nm])=>{if(!s.start)return;out.push({c,st,d,r:s,sub:nm,e:sEval(c,s),used:workHours(new Date(s.start),s.end?new Date(s.end):new Date()),plan:+(c.urgent?s.uh:s.nh)||0})}))));return out}
 function hbar(items,series,unit,max){
  if(!items.length)return '<div class="empty">還沒有資料。開始部門會簽或填寫關卡時間後就會出現，也可以按下方「產生示範資料」先看效果。</div>';
  const ns=series.length,bh=16,gap=2,rowH=ns*bh+(ns-1)*gap,rowGap=14,L=96,W=760,R=70,plotW=W-L-R;
@@ -912,8 +914,8 @@ function xResp(c,r,P){
  <span class="cr"><b>完成</b><input type="datetime-local" data-path="${P}.end" value="${esc(r.end)}"><button class="sm" data-act="now" data-path="${P}.end">現在</button>${badge(e.status)}</span>
  <span class="cr"><button class="sm pri" data-act="remind" data-p="${P}">🔔 催簽${r.rem.length?' ('+r.rem.length+')':''}</button></span></div>`;
 }
-function subsHTML(c,r,P){
- return (r.subs||[]).map((s,k)=>{const Q=P+'.subs.'+k;return `<div class="xsub"><div class="xsubh"><span class="xsubtag">↳ 子簽核 ${k+1}</span><span class="xf"><span class="xlab">項目：</span><input class="xin" data-path="${Q}.name" value="${esc(s.name||'')}" placeholder="例：模具確認" style="width:170px"></span><span class="xf"><span class="xlab">簽核人：</span><input class="xin" data-path="${Q}.signer" value="${esc(s.signer||'')}" style="width:110px"></span><span class="xf grow"><span class="xlab">備註：</span><textarea class="ag" rows="1" data-path="${Q}.note">${esc(s.note||'')}</textarea></span><button class="sm xdel" data-act="delsub" data-p="${P}" data-k="${k}" title="刪除這個子簽核">✕ 刪除</button></div>${xResp(c,s,Q)}</div>`}).join('');
+function subsHTML(c,r,P,lv){lv=lv||1;const T=lv===1?'子簽核':'孫簽核';
+ return (r.subs||[]).map((s,k)=>{const Q=P+'.subs.'+k;return `<div class="xsub lv${lv}"><div class="xsubh"><span class="xsubtag">${lv===1?'↳':'↳↳'} ${T} ${k+1}</span><span class="xf"><span class="xlab">項目：</span><input class="xin" data-path="${Q}.name" value="${esc(s.name||'')}" placeholder="${lv===1?'例：模具確認':'例：試模'}" style="width:170px"></span><span class="xf"><span class="xlab">簽核人：</span><input class="xin" data-path="${Q}.signer" value="${esc(s.signer||'')}" style="width:110px"></span><span class="xf grow"><span class="xlab">備註：</span><textarea class="ag" rows="1" data-path="${Q}.note">${esc(s.note||'')}</textarea></span><button class="sm xdel" data-act="delsub" data-p="${P}" data-k="${k}" title="刪除這個${T}">✕ 刪除</button></div>${xResp(c,s,Q)}${lv===1?`<div class="xgadd"><button class="sm xadd xadd2" data-act="addsub" data-p="${Q}" title="在「${esc(s.name||'子簽核 '+(k+1))}」下新增孫簽核">＋孫簽核</button></div>${subsHTML(c,s,Q,2)}`:''}</div>`}).join('');
 }
 function xFieldInline([k,l,t,o],r,P){
  const p=P+'.f.'+k,v=(r.f||{})[k];
