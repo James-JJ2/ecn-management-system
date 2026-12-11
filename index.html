@@ -62,7 +62,7 @@ nav button[data-tab=admin],nav button[data-tab=admin][aria-selected=false]{--tc:
 nav button[data-tab=admin][aria-selected=true]{background:var(--tc);color:#fff}
 </style>
 <header>
-  <div><h1>設計變更管理系統</h1><p>依設計變更管制程序（0703）與設計管制程序（0702）建立 ｜ 關卡時限、負責單位皆可調整</p></div>
+  <div><h1>設計變更管理系統<span class="verstamp" title="目前版本；若不是最新，請按 Ctrl+F5">v2026.12.11-1450 部門主管簽核</span></h1><p>依設計變更管制程序（0703）與設計管制程序（0702）建立 ｜ 關卡時限、負責單位皆可調整</p></div>
   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div id="clock" style="font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px"></div><button id="themeBtn" class="theme" aria-label="切換深色或淺色模式"></button></div>
 </header>
 <nav id="tabs" role="tablist"></nav>
@@ -338,6 +338,7 @@ th .colgrip{right:0}
 .mg-b{display:flex;gap:3px;justify-content:center;margin:4px 0 2px}
 .mg-st{font-size:10.5px;text-align:center;color:var(--mut);font-weight:700}.mg-st.ok{color:#1b7f3b}.mg-st.no{color:var(--red)}
 .xform .mg-note{width:100%;font-size:11px;min-height:22px!important;margin-top:3px;padding:2px 4px}.mg-note::placeholder{color:#9a9a9a}
+.verstamp{font-size:11px;font-weight:600;color:var(--mut);margin-left:8px;vertical-align:middle;border:1px solid var(--line);border-radius:999px;padding:1px 8px;letter-spacing:0}
 </style>
 <main class="band" id="main" style="padding-top:20px"></main>
 <p class="band hint" style="padding-top:0">資料存在這台電腦的瀏覽器裡。換電腦或給同事用，請到「設定與備份」匯出 JSON 再匯入。範例案件 A-100-001-01 的時間為假設，請改成實際紀錄。</p>
