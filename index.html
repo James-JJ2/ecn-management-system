@@ -214,6 +214,10 @@ td.xsubs{padding:4px 8px 6px;background:color-mix(in srgb,var(--dbg) 45%,var(--b
 .xdel{font-size:12px;padding:2px 8px;min-height:0;margin-left:auto}
 .xgadd{margin:4px 0 0 14px}.xadd2{margin:0}
 .xsub.lv2{margin:4px 0 4px 26px;border-left-style:dashed;background:color-mix(in srgb,var(--dbg) 12%,var(--bg))}
+.xtot{border:1.5px solid var(--ink);border-radius:6px;background:var(--bg);padding:6px 8px;margin:0 auto 10px;text-align:center;min-width:120px;line-height:1.35}
+.xtot-h{font-size:12px;font-weight:800;color:var(--mut)}.xtot-v{font-size:17px;font-weight:900;color:var(--red);white-space:nowrap}.xtot-s{font-size:11px;color:var(--mut)}.xtot-run{color:#b26a00;font-weight:700}
+.xtotwrap .xtot{display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap;margin:0;text-align:left;min-width:0;padding:3px 8px}
+td.xag{vertical-align:middle}
 </style>
 <main class="band" id="main" style="padding-top:20px"></main>
 <p class="band hint" style="padding-top:0">資料存在這台電腦的瀏覽器裡。換電腦或給同事用，請到「設定與備份」匯出 JSON 再匯入。範例案件 A-100-001-01 的時間為假設，請改成實際紀錄。</p>
@@ -928,6 +932,18 @@ function xFieldInline([k,l,t,o],r,P){
  else body=`<input class="xin" data-path="${p}" value="${esc(v||'')}" style="width:150px">`;
  return `<span class="xf"><span class="xlab">${esc(l)}：</span>${body}</span>`;
 }
+function deptTotal(c,r){
+ const all=[r],nS=(r.subs||[]).length;let nG=0;(r.subs||[]).forEach(s=>{all.push(s);(s.subs||[]).forEach(g=>{all.push(g);nG++})});
+ const dayH=segs().reduce((a,[x,y])=>a+(y-x),0)/60||8;let h=0,lo=null,hi=null,open=0;
+ all.forEach(x=>{if(!x.start)return;const a=new Date(x.start),b=x.end?new Date(x.end):new Date();if(!x.end)open++;h+=workHours(a,b)||0;if(!lo||a<lo)lo=a;if(!hi||b>hi)hi=b});
+ const dh=v=>{v=Math.round(v*10)/10;const d=Math.floor(v/dayH),r=Math.round((v-d*dayH)*10)/10;return (d?d+' 天 ':'')+r+' 小時'};
+ const span=lo?(()=>{const m=Math.max(0,(hi-lo)/36e5),d=Math.floor(m/24);return (d?d+' 天 ':'')+Math.round(m-d*24)+' 小時'})():'—';
+ return `<div class="xtot" title="主簽核＋子簽核＋孫簽核，每項從起始到完成（未完成算到現在）的上班工時加總；1 天＝${dayH} 工作小時">
+ <div class="xtot-h">總共工作時間</div><div class="xtot-v">${lo?dh(h):'—'}</div>
+ <div class="xtot-s">${lo?esc(h.toFixed(1))+' 工作小時':'尚未開始'}${open&&lo?`<br><span class="xtot-run">${open} 項進行中</span>`:''}</div>
+ <div class="xtot-s">主 1・子 ${nS}・孫 ${nG}，共 ${all.length} 項</div>
+ <div class="xtot-s">起訖跨度：${span}</div></div>`;
+}
 function xDept(c,i,st,d,ecr){
  const r=srec(c,st,d),P=`cases.${i}.sign.${st}.${d}`;const fs=(SF[st]||{})[d]||[];
  const cols=ecr?6:7,dk=Math.max(0,SIGN_DEPTS.indexOf(d))%9;
@@ -935,11 +951,11 @@ function xDept(c,i,st,d,ecr){
  const tr=`<tr data-dp style="--dbg:var(--dc${dk})">`;
  const rows=[];
  if(fs.length)rows.push(`<td colspan="${cols}" class="xl2">${fs.map(f=>xFieldInline(f,r,P)).join('')}</td>`);
- rows.push(`<td colspan="${cols}" class="xl2"><span class="xf"><span class="xlab">簽核人：</span><input class="xin" data-path="${P}.signer" value="${esc(r.signer)}" style="width:120px"></span>${ecr?'':`<span class="xf"><span class="xlab">是否同意：</span>${agree}</span>`}<span class="xf grow"><span class="xlab">備註：</span><textarea class="ag" rows="1" data-path="${P}.note">${esc(r.note)}</textarea></span></td>`);
+ rows.push(`<td colspan="${cols}" class="xl2"><span class="xf"><span class="xlab">簽核人：</span><input class="xin" data-path="${P}.signer" value="${esc(r.signer)}" style="width:120px"></span>${ecr?'':`<span class="xf xtotwrap">${deptTotal(c,r)}</span><span class="xf"><span class="xlab">是否同意：</span>${agree}</span>`}<span class="xf grow"><span class="xlab">備註：</span><textarea class="ag" rows="1" data-path="${P}.note">${esc(r.note)}</textarea></span></td>`);
  rows.push(`<td colspan="${cols}" class="xr2">${xResp(c,r,P)}</td>`);
  if((r.subs||[]).length)rows.push(`<td colspan="${cols}" class="xsubs">${subsHTML(c,r,P)}</td>`);
  const n=rows.length;
- return rows.map((x,j)=>j===0?`<tr class="xdtop" data-dp style="--dbg:var(--dc${dk})"><th class="xd" rowspan="${n}">${esc(d)}${d==='生管'?'<small>（建議新增）</small>':''}<button class="sm xadd" data-act="addsub" data-p="${P}" title="新增${esc(d)}的子簽核項目">＋子簽核</button></th>${x}${ecr?`<td class="xag" rowspan="${n}">${agree}</td>`:''}</tr>`:tr+x+'</tr>').join('');
+ return rows.map((x,j)=>j===0?`<tr class="xdtop" data-dp style="--dbg:var(--dc${dk})"><th class="xd" rowspan="${n}">${esc(d)}${d==='生管'?'<small>（建議新增）</small>':''}<button class="sm xadd" data-act="addsub" data-p="${P}" title="新增${esc(d)}的子簽核項目">＋子簽核</button></th>${x}${ecr?`<td class="xag" rowspan="${n}">${deptTotal(c,r)}${agree}</td>`:''}</tr>`:tr+x+'</tr>').join('');
 }
 function autoGrow(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
 document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('ag'))autoGrow(e.target)});
