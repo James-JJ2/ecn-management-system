@@ -235,6 +235,21 @@ td.xag{vertical-align:middle}
 .xform td.xit{padding:1px 4px;text-align:center}.xform td.xit>div{display:inline;margin-right:6px;font-size:13px}.xform td.xit input{vertical-align:middle;margin:0}
 .xform td.xbig{padding:2px 8px}.xform .xbig .xlab{margin:0;font-size:13px}
 .xform .xbig textarea.ag{min-height:2.9em;resize:none;overflow:hidden;line-height:1.4;display:block;width:100%}
+.xsubrow{display:flex;gap:8px;align-items:stretch}.xsubmain{flex:1;min-width:0}
+.xside{flex:0 0 190px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:2px 0}
+.xpill{border:1.5px solid var(--ink);border-radius:999px;padding:2px 12px;text-align:center;background:var(--bg);line-height:1.2;width:100%}
+.xpill b{display:block;font-size:14px;color:var(--red)}.xpill small{display:block;font-size:10.5px;color:var(--mut)}
+.xrb{display:flex;gap:4px;justify-content:center}
+.xcb{display:flex;flex-direction:column;align-items:center;gap:1px;padding:0;min-height:0;border:0;background:none;font-size:11px;font-weight:700;color:var(--ink)}
+.xcb i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);font-size:13px}
+.xcb.on i{background:#1b7f3b;border-color:#1b7f3b;color:#fff}.xcb:hover i{border-color:var(--red)}
+.xchg{width:100%;font-size:12px;min-height:0}.xchg-s{font-size:10.5px;color:var(--mut)}
+.locked .xsubmain input{pointer-events:none;opacity:.65}.locked .xsubmain button[data-act=now]{pointer-events:none;opacity:.4}
+.xagb{display:flex;flex-direction:column;gap:6px;align-items:stretch;margin-top:14px;padding-top:10px;border-top:1px dashed color-mix(in srgb,var(--ink) 40%,transparent)}
+.xab{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;min-height:0;border-radius:999px;border:1.5px solid #1b7f3b;background:var(--bg);color:#1b7f3b;font-weight:800;font-size:13px}
+.xab i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:2px solid currentColor;font-size:12px}
+.xab.no{border-color:var(--red);color:var(--red)}.xab.on{background:#1b7f3b;color:#fff}.xab.no.on{background:var(--red);color:#fff}
+.xdis{font-size:12px;width:100%;min-height:2.6em;resize:none}.xdis::placeholder,.xchg::placeholder{color:#9a9a9a}
 </style>
 <main class="band" id="main" style="padding-top:20px"></main>
 <p class="band hint" style="padding-top:0">資料存在這台電腦的瀏覽器裡。換電腦或給同事用，請到「設定與備份」匯出 JSON 再匯入。範例案件 A-100-001-01 的時間為假設，請改成實際紀錄。</p>
@@ -613,6 +628,12 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;if(!a)return;
  const recOf=P=>{const k=P.split('.');return{c:S.cases[+k[1]],st:k[3],d:k[4],r:getPath(P)||srec(S.cases[+k[1]],k[3],k[4])}};
  if(a==='sdept'){ui.sdept=b.dataset.d;tab='sign';history.replaceState(null,'','#sign');render();e.stopImmediatePropagation();return}
+ if(a==='setagree'){const r=getPath(b.dataset.p);r.agree=r.agree===b.dataset.v?'':b.dataset.v;save();render();e.stopImmediatePropagation();return}
+ if(a==='subdone'||a==='subedit'||a==='subchg'){const s=getPath(b.dataset.p);
+  if(a==='subdone'){if(!s.end)s.end=nowLocal();s.edit=false;toast('已完成並鎖定時間')}
+  if(a==='subedit'){s.edit=!s.edit;toast(s.edit?'可修改起訖時間':'已鎖定')}
+  if(a==='subchg'){s.chgOpen=!s.chgOpen;if(s.chgOpen)(s.chg=s.chg||[]).push(nowLocal())}
+  save();render();e.stopImmediatePropagation();return}
  if(a==='deptok'){const P=b.dataset.p;const {d}=recOf(P);const r=getPath(P);r.tot=Object.assign(deptCalc(r),{at:nowLocal()});save();render();toast(d+' 總共工作時間已更新');e.stopImmediatePropagation();return}
  if(a==='addsub'){const P=b.dataset.p,nest=P.includes('.subs.');const {c,st,d}=recOf(P.split('.subs.')[0]);const r=nest?getPath(P):srec(c,st,d);(r.subs=r.subs||[]).push({name:'',signer:'',start:'',nh:r.nh,uh:r.uh,end:'',note:'',rem:[]});save();render();toast(d+(nest?' 已新增孫簽核':' 已新增子簽核'));e.stopImmediatePropagation();return}
  if(a==='delsub'){const P=b.dataset.p,nest=P.includes('.subs.');const {c,st,d}=recOf(P.split('.subs.')[0]);const r=nest?getPath(P):srec(c,st,d),k=+b.dataset.k,s=(r.subs||[])[k];if(s&&confirm(`刪除 ${d} 的${nest?'孫':'子'}簽核「${s.name||'未命名'}」${(s.subs||[]).length?`（連同底下 ${s.subs.length} 個孫簽核）`:''}？`)){r.subs.splice(k,1);save();render();toast(nest?'已刪除孫簽核':'已刪除子簽核')}e.stopImmediatePropagation();return}
@@ -936,8 +957,17 @@ function xResp(c,r,P){
  <span class="cr"><b>完成</b><input type="datetime-local" data-path="${P}.end" value="${esc(r.end)}"><button class="sm" data-act="now" data-path="${P}.end">現在</button>${badge(e.status)}</span>
  <span class="cr"><button class="sm pri" data-act="remind" data-p="${P}">🔔 催簽${r.rem.length?' ('+r.rem.length+')':''}</button></span></div>`;
 }
+function dh24(h){h=Math.max(0,+h||0);const d=Math.floor(h/24),r=Math.round((h-d*24)*10)/10;return d+' 天 '+r+' 小時'}
+function subSide(c,s,Q){
+ const plan=+(c.urgent?s.uh:s.nh)||0,act=s.start&&s.end?Math.max(0,(new Date(s.end)-new Date(s.start))/36e5):null,lock=s.end&&!s.edit,ch=(s.chg||[]);
+ return `<div class="xsubrow ${lock?'locked':''}"><div class="xsubmain">${xResp(c,s,Q)}</div><div class="xside">
+ <div class="xpill" title="預計需要時間（${c.urgent?'急件':'一般件'} ${plan} 小時）${act!=null?'；實際 '+dh24(act):''}"><small>總共需要</small><b>${dh24(plan)}</b>${act!=null?`<small>實際 ${dh24(act)}</small>`:''}</div>
+ <div class="xrb"><button class="xcb ${s.end?'on':''}" data-act="subdone" data-p="${Q}" title="完成：填入完成時間並鎖定"><i>1</i>完成</button><button class="xcb ${s.edit?'on':''}" data-act="subedit" data-p="${Q}" title="修改時間：解鎖起訖時間"><i>2</i>修改時間</button><button class="xcb ${s.chgOpen?'on':''}" data-act="subchg" data-p="${Q}" title="變更：記錄變更內容"><i>3</i>變更${ch.length?'('+ch.length+')':''}</button></div>
+ ${s.chgOpen?`<textarea class="ag xchg" rows="1" data-path="${Q}.chgNote" placeholder="請填寫變更內容">${esc(s.chgNote||'')}</textarea>${ch.length?`<small class="xchg-s">最近變更 ${esc(fmt(ch[ch.length-1]).slice(5))}</small>`:''}`:''}
+ </div></div>`;
+}
 function subsHTML(c,r,P,lv){lv=lv||1;const T=lv===1?'子簽核':'孫簽核';
- return (r.subs||[]).map((s,k)=>{const Q=P+'.subs.'+k;return `<div class="xsub lv${lv}"><div class="xsubh"><span class="xsubtag">${lv===1?'↳':'↳↳'} ${T} ${k+1}</span><span class="xf"><span class="xlab">項目：</span><input class="xin" data-path="${Q}.name" value="${esc(s.name||'')}" placeholder="${lv===1?'例：模具確認':'例：試模'}" style="width:170px"></span><span class="xf"><span class="xlab">簽核人：</span><input class="xin" data-path="${Q}.signer" value="${esc(s.signer||'')}" style="width:110px"></span><span class="xf grow"><span class="xlab">備註：</span><textarea class="ag" rows="1" data-path="${Q}.note">${esc(s.note||'')}</textarea></span><button class="sm xdel" data-act="delsub" data-p="${P}" data-k="${k}" title="刪除這個${T}">✕ 刪除</button></div>${xResp(c,s,Q)}${lv===1?`<div class="xgadd"><button class="sm xadd xadd2" data-act="addsub" data-p="${Q}" title="在「${esc(s.name||'子簽核 '+(k+1))}」下新增孫簽核">＋孫簽核</button></div>${subsHTML(c,s,Q,2)}`:''}</div>`}).join('');
+ return (r.subs||[]).map((s,k)=>{const Q=P+'.subs.'+k;return `<div class="xsub lv${lv}"><div class="xsubh"><span class="xsubtag">${lv===1?'↳':'↳↳'} ${T} ${k+1}</span><span class="xf"><span class="xlab">項目：</span><input class="xin" data-path="${Q}.name" value="${esc(s.name||'')}" placeholder="${lv===1?'例：模具確認':'例：試模'}" style="width:170px"></span><span class="xf"><span class="xlab">簽核人：</span><input class="xin" data-path="${Q}.signer" value="${esc(s.signer||'')}" style="width:110px"></span><span class="xf grow"><span class="xlab">備註：</span><textarea class="ag" rows="1" data-path="${Q}.note">${esc(s.note||'')}</textarea></span><button class="sm xdel" data-act="delsub" data-p="${P}" data-k="${k}" title="刪除這個${T}">✕ 刪除</button></div>${subSide(c,s,Q)}${lv===1?`<div class="xgadd"><button class="sm xadd xadd2" data-act="addsub" data-p="${Q}" title="在「${esc(s.name||'子簽核 '+(k+1))}」下新增孫簽核">＋孫簽核</button></div>${subsHTML(c,s,Q,2)}`:''}</div>`}).join('');
 }
 function xFieldInline([k,l,t,o],r,P){
  const p=P+'.f.'+k,v=(r.f||{})[k];
@@ -977,7 +1007,7 @@ function xDept(c,i,st,d,ecr){ecr=true;
  rows.push(`<td colspan="${cols}" class="xr2">${xResp(c,r,P)}</td>`);
  if((r.subs||[]).length)rows.push(`<td colspan="${cols}" class="xsubs">${subsHTML(c,r,P)}</td>`);
  const n=rows.length;
- return rows.map((x,j)=>j===0?`<tr class="xdtop" data-dp style="--dbg:var(--dc${dk})"><th class="xd" rowspan="${n}">${esc(d)}${d==='生管'?'<small>（建議新增）</small>':''}<button class="sm xadd" data-act="addsub" data-p="${P}" title="新增${esc(d)}的子簽核項目">＋子簽核</button></th>${x}${ecr?`<td class="xag" rowspan="${n}">${deptTotal(c,r,P)}<div class="xagr">${agree}</div>${deptConfirm(P)}</td>`:''}</tr>`:tr+x+'</tr>').join('');
+ return rows.map((x,j)=>j===0?`<tr class="xdtop" data-dp style="--dbg:var(--dc${dk})"><th class="xd" rowspan="${n}">${esc(d)}${d==='生管'?'<small>（建議新增）</small>':''}<button class="sm xadd" data-act="addsub" data-p="${P}" title="新增${esc(d)}的子簽核項目">＋子簽核</button></th>${x}${ecr?`<td class="xag" rowspan="${n}">${deptTotal(c,r,P)}${deptConfirm(P)}<div class="xagb"><button class="xab ${r.agree==='同意'?'on':''}" data-act="setagree" data-p="${P}" data-v="同意"><i>1</i>同意</button><button class="xab no ${r.agree==='不同意'?'on':''}" data-act="setagree" data-p="${P}" data-v="不同意"><i>2</i>不同意</button><textarea class="ag xdis" rows="2" data-path="${P}.disNote" placeholder="請填寫不同意的意見">${esc(r.disNote||'')}</textarea></div></td>`:''}</tr>`:tr+x+'</tr>').join('');
 }
 function autoGrow(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
 document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('ag'))autoGrow(e.target)});
