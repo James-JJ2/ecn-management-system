@@ -224,6 +224,17 @@ td.xag{vertical-align:middle}
 .xok{display:flex;align-items:center;gap:6px;margin:10px auto 0;padding:4px 10px 4px 4px;min-height:0;border-radius:999px;border:1.5px solid #1b7f3b;background:var(--bg);color:#1b7f3b;font-weight:800;font-size:12px}
 .xok-i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid #1b7f3b;font-size:14px;line-height:1}
 .xok:hover{background:#1b7f3b;color:#fff}.xok:hover .xok-i{border-color:#fff}
+.xform .xh1 td{height:auto;padding:2px 8px}.xform .xh2 td{height:auto;padding:2px 8px}
+.xform .xlogo{font-size:11px;line-height:1.2;gap:6px}.xform .xlogo .lg{width:30px;height:30px;font-size:11px}
+.xform .xco{font-size:clamp(16px,1.6vw,20px);letter-spacing:.1em}.xform .xtitle{font-size:17px}.xform .xno{font-size:12px}
+.xform .xurg .xo.big{font-size:14px}
+.xform tr.sx-info>td,.xform tr.sx-item>td{padding:1px 6px;line-height:1.25}
+.xform tr.sx-info .xin{min-height:22px;height:24px;padding:0 6px}
+.xform tr.sx-info>td.xlb{font-size:13px;letter-spacing:.05em}
+.xform tr.sx-item>td.xsec{padding:1px 8px;font-size:13px}
+.xform td.xit{padding:1px 4px;text-align:center}.xform td.xit>div{display:inline;margin-right:6px;font-size:13px}.xform td.xit input{vertical-align:middle;margin:0}
+.xform td.xbig{padding:2px 8px}.xform .xbig .xlab{margin:0;font-size:13px}
+.xform .xbig textarea.ag{min-height:2.9em;resize:none;overflow:hidden;line-height:1.4;display:block;width:100%}
 </style>
 <main class="band" id="main" style="padding-top:20px"></main>
 <p class="band hint" style="padding-top:0">資料存在這台電腦的瀏覽器裡。換電腦或給同事用，請到「設定與備份」匯出 JSON 再匯入。範例案件 A-100-001-01 的時間為假設，請改成實際紀錄。</p>
@@ -985,16 +996,16 @@ function viewForm(st){
  <tr class="sx-info">${L('品　名：')}${V(I('name'))}${L('料　號：')}${V(I('oldPn'),3)}${L('變更前版本：')}${V(I('verB'))}</tr>
  <tr class="sx-info">${L('變更需求日：')}${V(I('needDate','date'))}${L('原圖生效日：')}${V(I('origDate','date'),3)}${L('變更後料號：')}${V(I('newPn'))}</tr>
  <tr class="sx-item"><td colspan="8" class="xsec">變更項目：（可複選）</td></tr><tr class="sx-item">${items}<td colspan="2"></td></tr>
- <tr class="sx-text"><td colspan="8" class="xbig"><div class="xlab">申請變更原因：（申請單位需檢附證明文件）</div><textarea rows="3" data-path="${P('reason')}">${esc(c.reason||'')}</textarea></td></tr>
- <tr class="sx-text"><td colspan="8" class="xbig"><div class="xlab">申請變更內容：</div><textarea rows="3" data-path="${P('content')}">${esc(c.content||'')}</textarea></td></tr>
+ <tr class="sx-text"><td colspan="8" class="xbig"><div class="xlab">申請變更原因：（申請單位需檢附證明文件）</div><textarea class="ag" rows="2" data-path="${P('reason')}">${esc(c.reason||'')}</textarea></td></tr>
+ <tr class="sx-text"><td colspan="8" class="xbig"><div class="xlab">申請變更內容：</div><textarea class="ag" rows="2" data-path="${P('content')}">${esc(c.content||'')}</textarea></td></tr>
  <tr class="sx-rev"><td colspan="7" class="xsec">審　議：</td><td class="xsec" style="text-align:center">是否同意變更</td></tr>`:`
  <tr class="sx-info">${L('通知日期')}${V(I('ecnDate','date'))}${L('通知單位')}${V(I('notifyDept'))}${L('負責工程師')}${V(I('engineer'))}${L('通知單編號：<br>PLM ECN NO.')}${V(I('ecn'))}</tr>
  <tr class="sx-info">${L('品　名：')}${V(I('name'))}${L('料　號：')}${V(I('oldPn'),3)}${L('變更前版本：')}${V(I('verB'))}</tr>
  <tr class="sx-info">${L('')}${V('')}${L('變更後料號：')}${V(I('newPn'),3)}${L('變更後版本：')}${V(I('verA'))}</tr>
  <tr class="sx-item"><td colspan="8" class="xsec">變更項目：（可複選）</td></tr><tr class="sx-item">${items}<td colspan="2"></td></tr>
  <tr class="sx-info"><td colspan="2" class="xlb" style="text-align:center">申請變更單位：</td>${V(I('applyDept'),2)}<td colspan="2" class="xlb" style="text-align:center">變更申請單編號：</td>${V(I('ecr'),2)}</tr>
- <tr class="sx-text"><td colspan="8" class="xbig"><div class="xlab">變更來源／原因簡述：</div><textarea rows="3" data-path="${P('reason')}">${esc(c.reason||'')}</textarea></td></tr>
- <tr class="sx-text"><td colspan="8" class="xbig"><div class="xlab">變更詳細內容：</div><textarea rows="3" data-path="${P('content')}">${esc(c.content||'')}</textarea></td></tr>
+ <tr class="sx-text"><td colspan="8" class="xbig"><div class="xlab">變更來源／原因簡述：</div><textarea class="ag" rows="2" data-path="${P('reason')}">${esc(c.reason||'')}</textarea></td></tr>
+ <tr class="sx-text"><td colspan="8" class="xbig"><div class="xlab">變更詳細內容：</div><textarea class="ag" rows="2" data-path="${P('content')}">${esc(c.content||'')}</textarea></td></tr>
  <tr class="sx-rev"><td colspan="7" class="xsec">審　議：</td><td class="xsec" style="text-align:center">是否同意變更</td></tr>`;
  const depts=D.rows.map(d=>xDept(c,i,st,d,ecr)).join('')+(D.other.length?`<tr class="sx-rev"><td colspan="8" class="xsec">其他審議：</td></tr>`+D.other.map(d=>xDept(c,i,st,d,ecr)).join(''):'');
  const sign=`<tr class="xsg sx-sign">${D.sign.map(d=>`<td>${d==='總經理'?'總經理核准':esc(d)}</td>`).join('')}</tr><tr class="xsn sx-sign">${D.sign.map(d=>{const r=srec(c,st,d);return `<td><div class="sname">${esc(r.signer)||'&nbsp;'}</div><div class="sstat">${r.agree?esc(r.agree):''}${r.end?' '+esc(fmt(r.end).slice(5)):''}</div></td>`}).join('')}</tr>`;
