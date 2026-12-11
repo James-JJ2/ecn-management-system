@@ -62,7 +62,7 @@ nav button[data-tab=admin],nav button[data-tab=admin][aria-selected=false]{--tc:
 nav button[data-tab=admin][aria-selected=true]{background:var(--tc);color:#fff}
 </style>
 <header>
-  <div><h1>設計變更管理系統<span class="verstamp" title="目前版本；若不是最新，請按 Ctrl+F5">v2026.12.11-1510 欄位篩選＋急件紅字</span></h1><p>依設計變更管制程序（0703）與設計管制程序（0702）建立 ｜ 關卡時限、負責單位皆可調整</p></div>
+  <div><h1>設計變更管理系統<span class="verstamp" title="目前版本；若不是最新，請按 Ctrl+F5">v2026.12.11-1515 關卡時間追蹤移位</span></h1><p>依設計變更管制程序（0703）與設計管制程序（0702）建立 ｜ 關卡時限、負責單位皆可調整</p></div>
   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div id="clock" style="font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px"></div><button id="themeBtn" class="theme" aria-label="切換深色或淺色模式"></button></div>
 </header>
 <nav id="tabs" role="tablist"></nav>
@@ -452,7 +452,7 @@ function ev(c,g){
 }
 const gatesOn=()=>S.gates.filter(g=>g.on);
 const badge=s=>`<span class="b b-${esc(s)}">${esc(s)}</span>`;
-const TABS=[['dash','總覽看板'],['cases','案件追蹤'],['board','ECR/ECN 總表追蹤'],['ecr','工程變更申請單'],['ecn','工程變更通知單'],['gates','關卡與時限設定'],['matrix','現行會簽矩陣'],['sign','部門會簽'],['issues','問題與改善建議'],['setup','設定與備份'],['admin','管理者']];
+const TABS=[['dash','總覽看板'],['board','ECR/ECN 總表追蹤'],['ecr','工程變更申請單'],['ecn','工程變更通知單'],['cases','關卡時間追蹤'],['gates','關卡與時限設定'],['matrix','現行會簽矩陣'],['sign','部門會簽'],['issues','問題與改善建議'],['setup','設定與備份'],['admin','管理者']];
 
 function renderTabs(){const i=TABS.findIndex(t=>t[0]===tab),pv=TABS[(i-1+TABS.length)%TABS.length],nx=TABS[(i+1)%TABS.length];document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('')+`<span class="pgnav"><button data-tab="${pv[0]}" class="pg" title="回上一頁：${pv[1]}">← 上一頁</button><button data-tab="${nx[0]}" class="pg" title="下一頁：${nx[1]}">下一頁 →</button></span>`}
 
@@ -469,7 +469,7 @@ function viewDash(){
  <div class="kpi red2"><b>${n('逾期完成')}</b><span>逾期完成關卡</span></div>
  <div class="kpi ok"><b>${n('準時完成')}</b><span>準時完成關卡</span></div></div>
  <div class="sec"><h2>現在逾期、還沒完成的關卡</h2><button class="pri" data-act="newcase">＋ 新增設變案件</button></div>
- ${late.length?`<div class="scroll"><table><thead><tr><th>案件</th><th>料號</th><th>關卡</th><th>負責單位</th><th class="n">已耗用</th><th class="n">時限</th><th>超時處理</th><th></th></tr></thead><tbody>${late.map(({c,g,e})=>`<tr class="clk" data-open="${c.id}" title="點一下到案件追蹤"><td>${esc(c.ecr)}${c.urgent?' <span class="b b-逾期完成">急件</span>':''}</td><td>${esc(c.oldPn)}</td><td><b>${esc(g.id)}</b> ${esc(g.name)}</td><td>${esc(g.owner)}</td><td class="n" style="color:var(--red);font-weight:700">${e.used} ${e.unit}</td><td class="n">${e.lim} ${e.unit}</td><td>${esc(g.esc)}</td><td><button class="sm" data-act="open" data-id="${c.id}">開啟</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">目前沒有逾期未完成的關卡</div>'}
+ ${late.length?`<div class="scroll"><table><thead><tr><th>案件</th><th>料號</th><th>關卡</th><th>負責單位</th><th class="n">已耗用</th><th class="n">時限</th><th>超時處理</th><th></th></tr></thead><tbody>${late.map(({c,g,e})=>`<tr class="clk" data-open="${c.id}" title="點一下到關卡時間追蹤"><td>${esc(c.ecr)}${c.urgent?' <span class="b b-逾期完成">急件</span>':''}</td><td>${esc(c.oldPn)}</td><td><b>${esc(g.id)}</b> ${esc(g.name)}</td><td>${esc(g.owner)}</td><td class="n" style="color:var(--red);font-weight:700">${e.used} ${e.unit}</td><td class="n">${e.lim} ${e.unit}</td><td>${esc(g.esc)}</td><td><button class="sm" data-act="open" data-id="${c.id}">開啟</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">目前沒有逾期未完成的關卡</div>'}
  <div class="sec"><h2>各負責單位逾期狀況</h2></div><p class="hint">只計已開始的關卡。逾期率 = 逾期（含已完成）÷ 已開始。</p>
  ${dep.length?`<div class="scroll"><table><thead><tr><th>負責單位</th><th class="n">已開始</th><th class="n">逾期</th><th class="n">逾期未完成</th><th style="width:40%">逾期率</th></tr></thead><tbody>${dep.map(([k,o])=>`<tr class="clk" data-fdept="${esc(k)}" title="點一下看這個單位的逾期案件"><td>${esc(k)}</td><td class="n">${o.t}</td><td class="n">${o.l}</td><td class="n">${o.open}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${o.t?o.l/o.t*100:0}%"></i></div><span class="n">${o.t?Math.round(o.l/o.t*100):0}%</span></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">還沒有已開始的關卡</div>'}`;
 }
