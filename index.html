@@ -271,6 +271,10 @@ td.xag{padding:3px 5px;vertical-align:top;width:150px}
 .xdis{flex:1 1 100%;min-height:24px!important;font-size:11.5px;padding:2px 5px}
 .xside{flex-basis:170px;gap:3px}.xpill{padding:0 10px}.xpill b{font-size:13px}.xcb i{width:22px;height:22px;font-size:12px}
 .xsub{padding:3px 6px;margin:3px 0 3px 12px}.xsubh{margin-bottom:2px}
+.xtot-h{font-size:10.5px;font-weight:800;color:var(--mut)}
+.xtot-g{display:grid;grid-template-columns:auto auto;gap:0 6px;justify-content:center;align-items:baseline;font-size:11px;margin:1px 0}
+.xtot-g span{color:var(--mut);text-align:right}.xtot-g b{text-align:left;font-size:12.5px;white-space:nowrap}
+.xtot-g b.left{color:#1b7f3b}.xtot-g b.over{color:var(--red)}.xtot-g b.u{color:var(--ink)}
 </style>
 <main class="band" id="main" style="padding-top:20px"></main>
 <p class="band hint" style="padding-top:0">資料存在這台電腦的瀏覽器裡。換電腦或給同事用，請到「設定與備份」匯出 JSON 再匯入。範例案件 A-100-001-01 的時間為假設，請改成實際紀錄。</p>
@@ -655,7 +659,7 @@ document.addEventListener('click',e=>{
   if(a==='subedit'){s.edit=!s.edit;toast(s.edit?'可修改起訖時間':'已鎖定')}
   if(a==='subchg'){s.chgOpen=!s.chgOpen;if(s.chgOpen)(s.chg=s.chg||[]).push(nowLocal())}
   save();render();e.stopImmediatePropagation();return}
- if(a==='deptok'){const P=b.dataset.p;const {d}=recOf(P);const r=getPath(P);r.tot=Object.assign(deptCalc(r),{at:nowLocal()});save();render();toast(d+' 總共工作時間已更新');e.stopImmediatePropagation();return}
+ if(a==='deptok'){const P=b.dataset.p;const {d}=recOf(P);const r=getPath(P);r.tot=Object.assign(deptCalc(r,recOf(P).c.urgent),{at:nowLocal()});save();render();toast(d+' 總共工作時間已更新');e.stopImmediatePropagation();return}
  if(a==='addsub'){const P=b.dataset.p,nest=P.includes('.subs.');const {c,st,d}=recOf(P.split('.subs.')[0]);const r=nest?getPath(P):srec(c,st,d);(r.subs=r.subs||[]).push({name:'',signer:'',start:'',nh:r.nh,uh:r.uh,end:'',note:'',rem:[]});save();render();toast(d+(nest?' 已新增孫簽核':' 已新增子簽核'));e.stopImmediatePropagation();return}
  if(a==='delsub'){const P=b.dataset.p,nest=P.includes('.subs.');const {c,st,d}=recOf(P.split('.subs.')[0]);const r=nest?getPath(P):srec(c,st,d),k=+b.dataset.k,s=(r.subs||[])[k];if(s&&confirm(`刪除 ${d} 的${nest?'孫':'子'}簽核「${s.name||'未命名'}」${(s.subs||[]).length?`（連同底下 ${s.subs.length} 個孫簽核）`:''}？`)){r.subs.splice(k,1);save();render();toast(nest?'已刪除孫簽核':'已刪除子簽核')}e.stopImmediatePropagation();return}
  if(a==='remind'&&b.dataset.p.includes('.subs.')){const P=b.dataset.p,k=P.split('.');const c=S.cases[+k[1]],st=k[3],d=k[4],s=getPath(P);const pr=P.split('.subs.').length>2?getPath(P.replace(/\.subs\.\d+$/,'')):null;s._lbl=(pr?(pr.name||'子簽核')+'／':'')+(s.name||'子簽核');
@@ -1001,17 +1005,17 @@ function xFieldInline([k,l,t,o],r,P){
  else body=`<input class="xin" data-path="${p}" value="${esc(v||'')}" style="width:150px">`;
  return `<span class="xf"><span class="xlab">${esc(l)}：</span>${body}</span>`;
 }
-function deptCalc(r){
+function deptCalc(r,urg){
  const all=[r],nS=(r.subs||[]).length;let nG=0;(r.subs||[]).forEach(s=>{all.push(s);(s.subs||[]).forEach(g=>{all.push(g);nG++})});
- let h=0,lo=null,hi=null,open=0;
- all.forEach(x=>{if(!x.start)return;const a=new Date(x.start),b=x.end?new Date(x.end):new Date();if(!x.end)open++;h+=workHours(a,b)||0;if(!lo||a<lo)lo=a;if(!hi||b>hi)hi=b});
- return{h:Math.round(h*10)/10,lo:lo?toLocal(lo):'',hi:hi?toLocal(hi):'',open,nS,nG,n:all.length,sig:all.map(x=>(x.start||'')+'|'+(x.end||'')).join(';')};
+ let plan=0,used=0,lo=null,hi=null,open=0;
+ all.forEach(x=>{plan+=+(urg?x.uh:x.nh)||0;if(!x.start)return;const a=new Date(x.start),b=x.end?new Date(x.end):new Date();if(!x.end)open++;used+=Math.max(0,(b-a)/36e5);if(!lo||a<lo)lo=a;if(!hi||b>hi)hi=b});
+ return{plan:Math.round(plan*10)/10,used:Math.round(used*10)/10,lo:lo?toLocal(lo):'',hi:hi?toLocal(hi):'',open,nS,nG,n:all.length,sig:all.map(x=>(x.start||'')+'|'+(x.end||'')+'|'+x.nh+'|'+x.uh).join(';')+'|'+(urg?1:0)};
 }
 function deptTotal(c,r,P){
- const dayH=segs().reduce((a,[x,y])=>a+(y-x),0)/60||8,live=deptCalc(r),t=r.tot||null,v=t||live,dirty=t&&t.sig!==live.sig;
- const dh=x=>{const d=Math.floor(x/dayH),q=Math.round((x-d*dayH)*10)/10;return (d?d+' 天 ':'')+q+' 小時'};
- return `<div class="xtot ${dirty?'dirty':''}" title="總共工作時間：主簽核＋子簽核＋孫簽核，每項從起始到完成（未完成算到現在）的上班工時加總；1 天＝${dayH} 工作小時">
- <div class="xtot-v"><small>總工時</small> ${v.lo?'共 '+dh(v.h):'—'}</div>
+ const live=deptCalc(r,c.urgent),t=r.tot&&r.tot.plan!=null?r.tot:null,v=t||live,dirty=t&&t.sig!==live.sig,left=Math.round((v.plan-v.used)*10)/10;
+ return `<div class="xtot ${dirty?'dirty':''}" title="主簽核＋子簽核＋孫簽核的預計時數（${c.urgent?'急件':'一般件'}）加總，扣掉已花用時間（起始到完成，未完成算到現在）＝剩餘；24 小時算 1 天">
+ <div class="xtot-h">總共工作時間（${c.urgent?'急件':'一般件'}）</div>
+ <div class="xtot-g"><span>預計共</span><b>${dh24(v.plan)}</b><span>已用</span><b class="u">${v.lo?dh24(v.used):'—'}</b><span>${left<0?'超出':'剩餘'}</span><b class="${left<0?'over':'left'}">${dh24(Math.abs(left))}</b></div>
  <div class="xtot-d">${v.lo?`<span>${esc(fmt(v.lo).slice(2))}</span><span class="xtot-ar">→</span><span>${esc(fmt(v.hi).slice(2))}</span>`:'<span>尚未開始</span>'}</div>
  <div class="xtot-s">主1・子${v.nS}・孫${v.nG}${t&&!dirty?`・確認 ${esc(fmt(t.at).slice(5,10))}`:''}</div>
  ${dirty?'<div class="xtot-warn">有變更，請按 ✓更新</div>':''}</div>`;
