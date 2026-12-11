@@ -310,6 +310,18 @@ nav button[data-tab=board]{--tc:#b8860b;--tb:#f6e7bf}
 .lampt{font-size:11px;margin-left:4px;color:var(--mut)}
 .blegend b{font-size:12px;align-self:center}.blegend .lg2{border:0;padding:0 6px 0 0;font-weight:400}
 .blegend span.lamp,.bkpi span.lamp{padding:0!important;border-radius:50%!important;border:1px solid rgba(0,0,0,.35)!important;width:14px;height:14px}
+/* board v2: only current cell colored, striped rows */
+.btbl tbody tr:nth-child(even){background:light-dark(#e3effb,#16222e)}
+.btbl tbody tr:nth-child(odd){background:var(--bg)}
+.btbl tbody td{background:transparent}
+.blegend .bk-ok,.blegend .bk-late,.blegend .bk-wait{background:transparent!important;box-shadow:none}
+.blegend .bk-run,.blegend .bk-over,.blegend .bk-hold{box-shadow:inset 0 0 0 1.5px currentColor}
+.btbl td.bcell.bk-ok,.btbl td.bcell.bk-late{background:transparent!important;color:var(--ink);box-shadow:none}
+.btbl td.bcell.bk-ok small,.btbl td.bcell.bk-late small{color:var(--mut)}
+.btbl td.bcell.bk-late small{color:light-dark(#b0244a,#ff9fb8)}
+.btbl tbody tr td.bcell.bk-wait{background:transparent!important;outline:0;color:light-dark(#b5b5b5,#666)}
+.btbl tbody tr td.bcell.bk-none{background:transparent!important}
+.btbl td.bcell.bk-run,.btbl td.bcell.bk-over,.btbl td.bcell.bk-hold{box-shadow:inset 0 0 0 2px currentColor;font-weight:700}
 </style>
 <main class="band" id="main" style="padding-top:20px"></main>
 <p class="band hint" style="padding-top:0">資料存在這台電腦的瀏覽器裡。換電腦或給同事用，請到「設定與備份」匯出 JSON 再匯入。範例案件 A-100-001-01 的時間為假設，請改成實際紀錄。</p>
@@ -1026,7 +1038,7 @@ function boardReal(){
 }
 const LAMP={ok:['g','結案'],run:['y','進行中'],over:['r','逾期'],hold:['b','Hold 暫停中']};
 const lamp=k=>{const [c,l]=LAMP[k];return `<span class="lamp ${c}" title="${l}"></span><small class="lampt">${l}</small>`};
-const BST={ok:['完成','bk-ok'],late:['延誤完成','bk-late'],over:['延誤中','bk-over'],run:['進行中','bk-run'],hold:['Hold','bk-hold'],wait:['未輪到','bk-wait']};
+const BST={ok:['✓ 完成','bk-ok'],late:['✓ 延誤完成','bk-late'],over:['延誤中','bk-over'],run:['進行中','bk-run'],hold:['Hold','bk-hold'],wait:['未輪到','bk-wait']};
 function viewBoard(){
  const mode=ui.bmode||'demo',B=mode==='demo'?boardDemo():boardReal();
  const cnt=(L,s)=>L.reduce((a,x)=>a+x.cells.filter(c=>c.s===s).length,0);
